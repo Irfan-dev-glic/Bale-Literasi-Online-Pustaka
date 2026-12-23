@@ -8,17 +8,21 @@ interface BookCoverVisualProps {
   penulis: string;
   kategori: string;
   coverUrl?: string | null;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'shelf';
 }
 
 const COVER_TONES = [
-  'bg-[#E3F2FD] text-[#0B2545] border-[#90CAF9]',
-  'bg-[#BBDEFB]/55 text-[#0B2545] border-[#90CAF9]',
-  'bg-[#F0F7FF] text-[#0D47A1] border-[#90CAF9]',
-  'bg-[#D6ECFD] text-[#0B2545] border-[#2196F3]/40',
+  { bg: 'bg-[#0D47A1]', border: 'border-[#0B2545]/20', text: 'text-[#FFFFFF]', sub: 'text-[#BBDEFB]', accent: 'text-[#90CAF9]' },
+  { bg: 'bg-[#1565C0]', border: 'border-[#0D47A1]/20', text: 'text-[#FFFFFF]', sub: 'text-[#E3F2FD]', accent: 'text-[#90CAF9]' },
+  { bg: 'bg-[#1E88E5]', border: 'border-[#0D47A1]/20', text: 'text-[#FFFFFF]', sub: 'text-[#E3F2FD]', accent: 'text-[#BBDEFB]' },
+  { bg: 'bg-[#0B3C74]', border: 'border-[#0B2545]/25', text: 'text-[#FFFFFF]', sub: 'text-[#BBDEFB]', accent: 'text-[#90CAF9]' },
+  { bg: 'bg-[#2196F3]', border: 'border-[#1565C0]/25', text: 'text-[#FFFFFF]', sub: 'text-[#E3F2FD]', accent: 'text-[#FFFFFF]' },
+  { bg: 'bg-[#2B5876]', border: 'border-[#0B2545]/25', text: 'text-[#FFFFFF]', sub: 'text-[#DCECFB]', accent: 'text-[#90CAF9]' },
+  { bg: 'bg-[#1A4E8A]', border: 'border-[#0B2545]/25', text: 'text-[#FFFFFF]', sub: 'text-[#CFE3FA]', accent: 'text-[#90CAF9]' },
+  { bg: 'bg-[#10538A]', border: 'border-[#0B2545]/25', text: 'text-[#FFFFFF]', sub: 'text-[#D6ECFF]', accent: 'text-[#90CAF9]' },
 ];
 
-function pickTone(seed: string): string {
+function pickTone(seed: string) {
   let sum = 0;
   for (let i = 0; i < seed.length; i++) {
     sum += seed.charCodeAt(i);
@@ -35,17 +39,19 @@ export function BookCoverVisual({
 }: BookCoverVisualProps) {
   const [imgError, setImgError] = useState(false);
 
-  const aspectClass =
+  const dimensionClass =
     size === 'sm'
-      ? 'aspect-[3/4] w-20 sm:w-24'
-      : size === 'lg'
-        ? 'aspect-[3/4] w-full max-w-[260px]'
-        : 'aspect-[3/4] w-full';
+      ? 'aspect-[2/3] w-16 sm:w-20'
+      : size === 'shelf'
+        ? 'aspect-[2/3] w-full'
+        : size === 'lg'
+          ? 'aspect-[2/3] w-full max-w-[260px]'
+          : 'aspect-[2/3] w-full';
 
   if (coverUrl && !imgError) {
     return (
       <div
-        className={`relative overflow-hidden rounded-xl border border-[#90CAF9] bg-[#E3F2FD] ${aspectClass}`}
+        className={`relative overflow-hidden rounded-[4px] border border-[#BBDEFB] bg-[#F0F7FF] ${dimensionClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -60,41 +66,48 @@ export function BookCoverVisual({
   }
 
   const tone = pickTone(judul);
+  const compact = size === 'sm';
 
   return (
     <div
-      className={`relative flex flex-col justify-between overflow-hidden rounded-xl border p-4 ${tone} ${aspectClass}`}
-      aria-label={`Ilustrasi sampul buku ${judul}`}
+      className={`relative flex flex-col justify-between overflow-hidden rounded-[4px] border ${tone.border} ${tone.bg} ${
+        compact ? 'p-2' : size === 'shelf' ? 'p-3' : 'p-4'
+      } ${dimensionClass}`}
+      aria-label={`Sampul tipografi buku ${judul}`}
     >
-      {/* Garis tipis tulang buku editorial */}
-      <div className="pointer-events-none absolute inset-y-0 left-3 w-px bg-[#0D47A1]/15" />
+      {/* Subtle spine accent */}
+      <div className="pointer-events-none absolute inset-y-0 left-1.5 w-px bg-[#FFFFFF]/20" />
 
-      <div className="pl-2">
-        <p className="text-[11px] font-medium tracking-wide text-[#425B76] line-clamp-1">
+      <div className="pl-1.5">
+        <p className={`text-[9px] font-semibold uppercase tracking-wider ${tone.sub} line-clamp-1`}>
           {kategori}
         </p>
       </div>
 
-      <div className="my-auto pl-2">
+      <div className="my-auto pl-1.5 py-2">
         <p
-          className={`font-serif font-semibold leading-snug text-[#0B2545] ${
-            size === 'sm'
-              ? 'text-xs line-clamp-3'
-              : size === 'lg'
-                ? 'text-xl line-clamp-4'
-                : 'text-base line-clamp-3'
+          className={`font-serif font-bold leading-snug ${tone.text} ${
+            compact
+              ? 'text-[10px] line-clamp-3'
+              : size === 'shelf'
+                ? 'text-sm sm:text-base line-clamp-4'
+                : size === 'lg'
+                  ? 'text-xl sm:text-2xl line-clamp-4'
+                  : 'text-base line-clamp-3'
           }`}
         >
           {judul}
         </p>
-        {size !== 'sm' && (
-          <p className="mt-2 text-xs text-[#425B76] line-clamp-2">{penulis}</p>
+        {!compact && (
+          <p className={`mt-1.5 text-[11px] leading-snug ${tone.sub} line-clamp-2`}>
+            {penulis}
+          </p>
         )}
       </div>
 
-      <div className="flex items-center justify-between pl-2 text-[#0D47A1]">
-        <span className="text-[10px] tracking-wide">Bale Literasi</span>
-        <BookOpen className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+      <div className={`flex items-center justify-between border-t border-[#FFFFFF]/20 pt-1.5 pl-1.5 ${tone.accent}`}>
+        <span className="text-[8px] font-semibold uppercase tracking-wider">Bale Literasi</span>
+        <BookOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
       </div>
     </div>
   );

@@ -8,12 +8,14 @@ interface BorrowRequestButtonProps {
   bookId: string;
   bookSlug: string;
   disabled: boolean;
+  fullWidth?: boolean;
 }
 
 export function BorrowRequestButton({
   bookId,
   bookSlug,
   disabled,
+  fullWidth = false,
 }: BorrowRequestButtonProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -51,7 +53,9 @@ export function BorrowRequestButton({
         type="button"
         disabled={disabled || loading}
         onClick={handleStartBorrow}
-        className={`inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors ${
+        className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+          fullWidth ? 'w-full' : 'w-full sm:w-auto'
+        } ${
           disabled
             ? 'cursor-not-allowed border border-[#90CAF9] bg-[#E3F2FD] text-[#425B76]'
             : 'bg-[#0D47A1] text-[#FFFFFF] hover:bg-[#1565C0] active:scale-[0.99]'
@@ -60,10 +64,10 @@ export function BorrowRequestButton({
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Menyiapkan kode pengajuan...</span>
+            <span>Menyiapkan kode...</span>
           </>
         ) : disabled ? (
-          <span>Stok tidak tersedia untuk diajukan</span>
+          <span>Stok tidak tersedia</span>
         ) : (
           <>
             <span>Ajukan Peminjaman</span>
@@ -73,7 +77,7 @@ export function BorrowRequestButton({
       </button>
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-[#B4443A]">
+        <p role="alert" className="mt-2.5 text-xs text-[#B4443A]">
           {error}
         </p>
       )}

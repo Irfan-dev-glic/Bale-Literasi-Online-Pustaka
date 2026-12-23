@@ -86,18 +86,18 @@ export function AdminSettingsClient({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#90CAF9] pb-5">
-        <p className="text-xs font-semibold text-[#0D47A1]">Konfigurasi Sistem & Kebijakan</p>
-        <h1 className="mt-1 font-serif text-2xl font-semibold text-[#0B2545] sm:text-3xl">
+      <div className="border-b border-[#BBDEFB] pb-5">
+        <p className="text-sm font-medium text-[#0D47A1]">Konfigurasi Sistem &amp; Kebijakan</p>
+        <h1 className="mt-1 font-sans text-2xl font-bold tracking-tight text-[#0B2545] sm:text-3xl">
           Pengaturan Bale Literasi
         </h1>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Identitas & Jadwal */}
-        <section className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-6 space-y-4">
-          <h2 className="font-serif text-lg font-semibold text-[#0B2545]">
-            Identitas & Jadwal Kegiatan (WITA)
+        <section className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-6 space-y-4">
+          <h2 className="font-sans text-lg font-bold tracking-tight text-[#0B2545]">
+            Identitas &amp; Jadwal Kegiatan (WITA)
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -107,7 +107,7 @@ export function AdminSettingsClient({
                 required
                 value={form.nama_komunitas}
                 onChange={(e) => setForm({ ...form, nama_komunitas: e.target.value })}
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
               />
             </div>
 
@@ -117,7 +117,7 @@ export function AdminSettingsClient({
                 required
                 value={form.kontak_publik}
                 onChange={(e) => setForm({ ...form, kontak_publik: e.target.value })}
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
               />
             </div>
 
@@ -127,7 +127,7 @@ export function AdminSettingsClient({
                 required
                 value={form.alamat_komunitas}
                 onChange={(e) => setForm({ ...form, alamat_komunitas: e.target.value })}
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
               />
             </div>
 
@@ -144,7 +144,7 @@ export function AdminSettingsClient({
                       className={`min-h-[36px] rounded-xl px-3 text-xs font-medium transition-colors ${
                         active
                           ? 'bg-[#0D47A1] text-[#FFFFFF]'
-                          : 'border border-[#90CAF9] bg-[#E3F2FD]/50 text-[#425B76]'
+                          : 'border border-[#BBDEFB] bg-[#EEF6FD]/50 text-[#425B76]'
                       }`}
                     >
                       {day}
@@ -161,7 +161,7 @@ export function AdminSettingsClient({
                 required
                 value={form.jam_mulai}
                 onChange={(e) => setForm({ ...form, jam_mulai: e.target.value })}
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm font-mono"
               />
             </div>
 
@@ -174,11 +174,11 @@ export function AdminSettingsClient({
                 required
                 value={form.jam_selesai}
                 onChange={(e) => setForm({ ...form, jam_selesai: e.target.value })}
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm font-mono"
               />
             </div>
 
-            <div className="sm:col-span-2 flex items-start gap-2.5 rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-3.5">
+            <div className="sm:col-span-2 flex items-start gap-2.5 rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 p-3.5">
               <input
                 id="konfirmasi_jam_selesai"
                 type="checkbox"
@@ -196,9 +196,9 @@ export function AdminSettingsClient({
         </section>
 
         {/* Tautan Google Form & Sheet */}
-        <section className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-6 space-y-4">
-          <h2 className="font-serif text-lg font-semibold text-[#0B2545]">
-            Integrasi Google Form & Sheet
+        <section className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-6 space-y-4">
+          <h2 className="font-sans text-lg font-bold tracking-tight text-[#0B2545]">
+            Integrasi Google Form &amp; Sheet
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -210,7 +210,7 @@ export function AdminSettingsClient({
                 value={form.google_form_url}
                 onChange={(e) => setForm({ ...form, google_form_url: e.target.value })}
                 placeholder="https://docs.google.com/forms/d/e/.../viewform"
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-xs font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-xs font-mono"
               />
             </div>
 
@@ -223,7 +223,7 @@ export function AdminSettingsClient({
                 value={form.google_sheet_url}
                 onChange={(e) => setForm({ ...form, google_sheet_url: e.target.value })}
                 placeholder="https://docs.google.com/spreadsheets/d/..."
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-xs font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-xs font-mono"
               />
             </div>
 
@@ -235,7 +235,7 @@ export function AdminSettingsClient({
                 value={form.prefill_kode_entry}
                 onChange={(e) => setForm({ ...form, prefill_kode_entry: e.target.value })}
                 placeholder="entry.123456789"
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-xs font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-xs font-mono"
               />
             </div>
 
@@ -247,7 +247,7 @@ export function AdminSettingsClient({
                 value={form.prefill_buku_entry}
                 onChange={(e) => setForm({ ...form, prefill_buku_entry: e.target.value })}
                 placeholder="entry.987654321"
-                className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-xs font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-xs font-mono"
               />
             </div>
 
@@ -260,18 +260,18 @@ export function AdminSettingsClient({
                 required
                 value={form.privasi_ringkas}
                 onChange={(e) => setForm({ ...form, privasi_ringkas: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-3 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 p-3 text-sm"
               />
             </div>
           </div>
         </section>
 
         {/* Placeholder Keputusan Terbuka (Blueprint Bagian 11) */}
-        <section className="rounded-2xl border border-[#E8B84B] bg-[#FFFFFF] p-6 space-y-5">
+        <section className="rounded-xl border border-[#E8B84B] bg-[#FFFFFF] p-6 space-y-5">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6712]" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#9A5D12]" aria-hidden="true" />
             <div>
-              <h2 className="font-serif text-lg font-semibold text-[#0B2545]">
+              <h2 className="font-sans text-lg font-bold tracking-tight text-[#0B2545]">
                 Keputusan Operasional Terbuka (TODO Sebelum Peluncuran Penuh)
               </h2>
               <p className="mt-1 text-xs text-[#425B76]">
@@ -306,14 +306,14 @@ export function AdminSettingsClient({
             ].map((item) => (
               <div
                 key={item.noteKey}
-                className="rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/45 p-4 space-y-2.5"
+                className="rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/45 p-4 space-y-2.5"
               >
                 <p className="text-xs font-semibold text-[#0B2545]">{item.title}</p>
                 <textarea
                   rows={2}
                   value={form[item.noteKey]}
                   onChange={(e) => setForm({ ...form, [item.noteKey]: e.target.value })}
-                  className="w-full rounded-xl border border-[#90CAF9] bg-[#FFFFFF] p-2.5 text-xs text-[#0B2545]"
+                  className="w-full rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-2.5 text-xs text-[#0B2545]"
                 />
                 <label className="flex items-center gap-2 text-xs text-[#0B2545]">
                   <input
@@ -336,8 +336,8 @@ export function AdminSettingsClient({
         )}
 
         {successMsg && (
-          <div className="flex items-center gap-2 rounded-xl border border-[#2196F3]/40 bg-[#FFFFFF] p-3.5 text-xs font-medium text-[#0D47A1]">
-            <CheckCircle2 className="h-4 w-4 text-[#2196F3]" aria-hidden="true" />
+          <div className="flex items-center gap-2 rounded-xl border border-[#0D47A1]/40 bg-[#FFFFFF] p-3.5 text-xs font-medium text-[#0D47A1]">
+            <CheckCircle2 className="h-4 w-4 text-[#0D47A1]" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -346,7 +346,7 @@ export function AdminSettingsClient({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0D47A1] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#1565C0] disabled:opacity-60"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#0D47A1] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#1565C0] disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             <span>Simpan Pengaturan</span>
@@ -355,8 +355,8 @@ export function AdminSettingsClient({
       </form>
 
       {/* Daftar Tiga Akun Admin */}
-      <section className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-6">
-        <h2 className="font-serif text-lg font-semibold text-[#0B2545]">
+      <section className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-6">
+        <h2 className="font-sans text-lg font-bold tracking-tight text-[#0B2545]">
           Daftar Akun Admin Terdaftar ({admins.length}/3)
         </h2>
         <p className="mt-1 text-xs text-[#425B76]">
@@ -364,7 +364,7 @@ export function AdminSettingsClient({
           tabel <code className="font-mono">admin_profiles</code> sesuai panduan setup.
         </p>
 
-        <div className="mt-4 divide-y divide-[#90CAF9]">
+        <div className="mt-4 divide-y divide-[#BBDEFB]">
           {admins.map((adm) => (
             <div key={adm.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
               <div>

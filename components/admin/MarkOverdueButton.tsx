@@ -39,19 +39,19 @@ export function MarkOverdueButton({ jamSelesai }: { jamSelesai: string }) {
         type="button"
         disabled={loading}
         onClick={handleRun}
-        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#90CAF9] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#0D47A1] transition-colors hover:border-[#2196F3] disabled:opacity-60"
+        className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#BBDEFB] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#0D47A1] transition-colors hover:border-[#0D47A1] disabled:opacity-60"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
-          <Clock className="h-4 w-4 text-[#2196F3]" aria-hidden="true" />
+          <Clock className="h-4 w-4 text-[#0D47A1]" aria-hidden="true" />
         )}
-        <span>Periksa & Tandai Terlambat (Batas {jamSelesai} WITA)</span>
+        <span>Periksa &amp; Tandai Terlambat (Batas {jamSelesai} WITA)</span>
       </button>
 
       {resultMsg && (
         <span className="inline-flex items-center gap-1.5 text-xs text-[#0D47A1]">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#2196F3]" aria-hidden="true" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#0D47A1]" aria-hidden="true" />
           <span>{resultMsg}</span>
         </span>
       )}

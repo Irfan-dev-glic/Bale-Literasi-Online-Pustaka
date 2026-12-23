@@ -44,11 +44,11 @@ const STATUS_LABELS: Record<LoanStatus, string> = {
 };
 
 const STATUS_CLASSES: Record<LoanStatus, string> = {
-  menunggu_verifikasi: 'text-[#2196F3]',
+  menunggu_verifikasi: 'text-[#0D47A1]',
   disetujui: 'text-[#0D47A1]',
   dipinjam: 'text-[#0B2545]',
   terlambat: 'text-[#B4443A]',
-  dikembalikan: 'text-[#1B5E20]',
+  dikembalikan: 'text-[#2D6A4F]',
   ditolak: 'text-[#425B76]',
   dibatalkan: 'text-[#425B76]',
 };
@@ -85,7 +85,6 @@ export function AdminLoansClient({
   const [returnCondition, setReturnCondition] = useState<ReturnCondition>('baik');
   const [submittingAction, setSubmittingAction] = useState(false);
 
-  // Manual Import Modal
   const [importOpen, setImportOpen] = useState(false);
   const [importForm, setImportForm] = useState({
     retrySubmissionId: '',
@@ -232,10 +231,10 @@ export function AdminLoansClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#90CAF9] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#BBDEFB] pb-5">
         <div>
-          <p className="text-xs font-semibold text-[#0D47A1]">Sirkulasi & Verifikasi</p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-[#0B2545] sm:text-3xl">
+          <p className="text-sm font-medium text-[#0D47A1]">Sirkulasi &amp; Verifikasi</p>
+          <h1 className="mt-1 font-sans text-2xl font-bold tracking-tight text-[#0B2545] sm:text-3xl">
             Kelola Peminjaman
           </h1>
         </div>
@@ -257,7 +256,7 @@ export function AdminLoansClient({
               setFeedback(null);
               setImportOpen(true);
             }}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0D47A1] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1565C0]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#0D47A1] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1565C0]"
           >
             <FilePlus2 className="h-4 w-4" aria-hidden="true" />
             <span>Import Manual</span>
@@ -265,7 +264,7 @@ export function AdminLoansClient({
 
           <a
             href="/api/admin/loans/export"
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#90CAF9] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#0D47A1] hover:border-[#2196F3]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#BBDEFB] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#0D47A1] hover:border-[#0D47A1]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Ekspor CSV</span>
@@ -274,14 +273,14 @@ export function AdminLoansClient({
       </div>
 
       {/* Tab Utama */}
-      <div className="flex items-center gap-2 border-b border-[#90CAF9] pb-3">
+      <div className="flex items-center gap-2 border-b border-[#BBDEFB] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('loans')}
           className={`min-h-[38px] rounded-xl px-4 text-xs font-semibold transition-colors ${
             activeTab === 'loans'
               ? 'bg-[#0D47A1] text-[#FFFFFF]'
-              : 'border border-[#90CAF9] bg-[#FFFFFF] text-[#425B76]'
+              : 'border border-[#BBDEFB] bg-[#FFFFFF] text-[#425B76]'
           }`}
         >
           Daftar Peminjaman ({initialLoans.length})
@@ -292,10 +291,10 @@ export function AdminLoansClient({
           className={`min-h-[38px] rounded-xl px-4 text-xs font-semibold transition-colors ${
             activeTab === 'submissions'
               ? 'bg-[#0D47A1] text-[#FFFFFF]'
-              : 'border border-[#90CAF9] bg-[#FFFFFF] text-[#425B76]'
+              : 'border border-[#BBDEFB] bg-[#FFFFFF] text-[#425B76]'
           }`}
         >
-          Log Webhook & Form ({initialSubmissions.length})
+          Log Webhook &amp; Form ({initialSubmissions.length})
         </button>
       </div>
 
@@ -304,12 +303,12 @@ export function AdminLoansClient({
           role="status"
           className={`flex items-start gap-2 rounded-xl border p-3.5 text-xs ${
             feedback.type === 'ok'
-              ? 'border-[#2196F3]/40 bg-[#FFFFFF] text-[#0D47A1]'
+              ? 'border-[#0D47A1]/40 bg-[#FFFFFF] text-[#0D47A1]'
               : 'border-[#B4443A]/40 bg-[#B4443A]/10 text-[#B4443A]'
           }`}
         >
           {feedback.type === 'ok' ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2196F3]" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D47A1]" />
           ) : (
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           )}
@@ -320,7 +319,7 @@ export function AdminLoansClient({
       {activeTab === 'loans' ? (
         <div className="space-y-4">
           {/* Pencarian & Filter Status */}
-          <div className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-4 space-y-3">
+          <div className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-4 space-y-3">
             <div className="relative">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#425B76]"
@@ -331,7 +330,7 @@ export function AdminLoansClient({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari kode pengajuan, nama peminjam, nomor HP, atau judul buku..."
-                className="h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 pl-10 pr-4 text-sm"
+                className="h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 pl-10 pr-4 text-sm"
               />
             </div>
 
@@ -343,8 +342,8 @@ export function AdminLoansClient({
                   onClick={() => setStatusFilter(btn.id)}
                   className={`min-h-[34px] rounded-lg px-3 text-xs font-medium transition-colors whitespace-nowrap ${
                     statusFilter === btn.id
-                      ? 'bg-[#2196F3] text-[#FFFFFF]'
-                      : 'border border-[#90CAF9] bg-[#E3F2FD]/50 text-[#425B76] hover:text-[#0D47A1]'
+                      ? 'bg-[#0D47A1] text-[#FFFFFF]'
+                      : 'border border-[#BBDEFB] bg-[#EEF6FD]/50 text-[#425B76] hover:text-[#0D47A1]'
                   }`}
                 >
                   {btn.label}
@@ -355,7 +354,7 @@ export function AdminLoansClient({
 
           {/* Daftar Kartu Peminjaman */}
           {filteredLoans.length === 0 ? (
-            <div className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-8 text-center text-sm text-[#425B76]">
+            <div className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-8 text-center text-sm text-[#425B76]">
               Tidak ada data peminjaman pada filter ini.
             </div>
           ) : (
@@ -372,15 +371,15 @@ export function AdminLoansClient({
                 return (
                   <article
                     key={loan.id}
-                    className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-5"
+                    className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-5"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#90CAF9] pb-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#BBDEFB] pb-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                           <span className={`font-semibold ${STATUS_CLASSES[loan.status]}`}>
                             {STATUS_LABELS[loan.status]}
                           </span>
-                          <span aria-hidden="true" className="text-[#90CAF9]">
+                          <span aria-hidden="true" className="text-[#BBDEFB]">
                             ·
                           </span>
                           <code className="font-mono font-medium text-[#0B2545]">
@@ -388,7 +387,7 @@ export function AdminLoansClient({
                           </code>
                           {reminder && reminder.category !== 'AMAN' && (
                             <>
-                              <span aria-hidden="true" className="text-[#90CAF9]">
+                              <span aria-hidden="true" className="text-[#BBDEFB]">
                                 ·
                               </span>
                               <span className="font-mono font-semibold text-[#B4443A]">
@@ -418,7 +417,7 @@ export function AdminLoansClient({
                               onClick={() => openAction({ type: 'approve', loan })}
                               className="min-h-[38px] rounded-xl bg-[#0D47A1] px-3.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1565C0]"
                             >
-                              Setujui & Reservasi
+                              Setujui &amp; Reservasi
                             </button>
                             <button
                               type="button"
@@ -430,7 +429,7 @@ export function AdminLoansClient({
                             <button
                               type="button"
                               onClick={() => openAction({ type: 'cancel', loan })}
-                              className="min-h-[38px] rounded-xl border border-[#90CAF9] px-3 text-xs font-medium text-[#425B76]"
+                              className="min-h-[38px] rounded-xl border border-[#BBDEFB] px-3 text-xs font-medium text-[#425B76]"
                             >
                               Batalkan
                             </button>
@@ -460,7 +459,7 @@ export function AdminLoansClient({
                           <button
                             type="button"
                             onClick={() => openAction({ type: 'return', loan })}
-                            className="min-h-[38px] rounded-xl bg-[#2196F3] px-3.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1976D2]"
+                            className="min-h-[38px] rounded-xl bg-[#0D47A1] px-3.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1565C0]"
                           >
                             Catat Pengembalian
                           </button>
@@ -505,7 +504,7 @@ export function AdminLoansClient({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#425B76]">Kembali Aktual & Kondisi</dt>
+                        <dt className="text-[#425B76]">Kembali Aktual &amp; Kondisi</dt>
                         <dd className="mt-0.5 text-[#0B2545] tabular-nums">
                           {loan.tanggal_kembali_aktual
                             ? `${formatDateTimeWita(loan.tanggal_kembali_aktual)} (${loan.kondisi_kembali ?? '-'})`
@@ -515,7 +514,7 @@ export function AdminLoansClient({
                     </dl>
 
                     {loan.catatan_admin && (
-                      <p className="mt-3 rounded-xl bg-[#E3F2FD]/60 px-3 py-2 text-xs text-[#0B2545]">
+                      <p className="mt-3 rounded-xl bg-[#EEF6FD]/60 px-3 py-2 text-xs text-[#0B2545]">
                         <strong>Catatan Admin:</strong> {loan.catatan_admin}
                       </p>
                     )}
@@ -524,9 +523,7 @@ export function AdminLoansClient({
                     <div className="mt-3 pt-2">
                       <button
                         type="button"
-                        onClick={() =>
-                          setExpandedEventsId(isExpanded ? null : loan.id)
-                        }
+                        onClick={() => setExpandedEventsId(isExpanded ? null : loan.id)}
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-[#425B76] hover:text-[#0D47A1]"
                       >
                         <History className="h-3.5 w-3.5" aria-hidden="true" />
@@ -536,7 +533,7 @@ export function AdminLoansClient({
                       </button>
 
                       {isExpanded && events.length > 0 && (
-                        <ul className="mt-2.5 space-y-1.5 border-t border-[#90CAF9] pt-2.5 text-xs text-[#425B76]">
+                        <ul className="mt-2.5 space-y-1.5 border-t border-[#BBDEFB] pt-2.5 text-xs text-[#425B76]">
                           {events.map((ev) => (
                             <li key={ev.id} className="flex flex-wrap gap-x-2">
                               <span className="font-mono text-[11px] text-[#0B2545] tabular-nums">
@@ -559,19 +556,19 @@ export function AdminLoansClient({
         </div>
       ) : (
         /* Tab Log Webhook & Form Submissions */
-        <div className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] overflow-hidden">
+        <div className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#90CAF9] bg-[#E3F2FD]/60 text-[#425B76]">
+                <tr className="border-b border-[#BBDEFB] bg-[#EEF6FD]/60 text-[#425B76]">
                   <th className="px-4 py-3 font-medium">Waktu</th>
                   <th className="px-4 py-3 font-medium">ID Respons Unik</th>
                   <th className="px-4 py-3 font-medium">Sumber</th>
-                  <th className="px-4 py-3 font-medium">Status & Pesan</th>
+                  <th className="px-4 py-3 font-medium">Status &amp; Pesan</th>
                   <th className="px-4 py-3 font-medium text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#90CAF9]">
+              <tbody className="divide-y divide-[#BBDEFB]">
                 {initialSubmissions.map((sub) => (
                   <tr key={sub.id}>
                     <td className="px-4 py-3 tabular-nums text-[#425B76]">
@@ -607,10 +604,10 @@ export function AdminLoansClient({
                         <button
                           type="button"
                           onClick={() => openManualImportFromSubmission(sub)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#90CAF9] px-2.5 py-1.5 font-medium text-[#0D47A1] hover:border-[#2196F3]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#BBDEFB] px-2.5 py-1.5 font-medium text-[#0D47A1] hover:border-[#0D47A1]"
                         >
                           <RefreshCw className="h-3 w-3" />
-                          <span>Perbaiki & Proses</span>
+                          <span>Perbaiki &amp; Proses</span>
                         </button>
                       )}
                     </td>
@@ -636,9 +633,9 @@ export function AdminLoansClient({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-6">
-            <div className="flex items-center justify-between border-b border-[#90CAF9] pb-3">
-              <h2 className="font-serif text-lg font-semibold text-[#0B2545]">
+          <div className="w-full max-w-lg rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-6">
+            <div className="flex items-center justify-between border-b border-[#BBDEFB] pb-3">
+              <h2 className="font-sans text-lg font-bold tracking-tight text-[#0B2545]">
                 {actionModal.type === 'approve' && 'Setujui Pengajuan & Reservasi Stok'}
                 {actionModal.type === 'reject' && 'Tolak Pengajuan'}
                 {actionModal.type === 'cancel' && 'Batalkan Pengajuan / Reservasi'}
@@ -648,14 +645,14 @@ export function AdminLoansClient({
               <button
                 type="button"
                 onClick={() => setActionModal(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#90CAF9]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBDEFB]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={submitLoanAction} className="mt-4 space-y-4 text-sm">
-              <div className="rounded-xl bg-[#E3F2FD]/60 p-3 text-xs text-[#425B76]">
+              <div className="rounded-xl bg-[#EEF6FD]/60 p-3 text-xs text-[#425B76]">
                 <p className="font-semibold text-[#0B2545]">{actionModal.loan.nama_peminjam}</p>
                 <p className="mt-0.5">
                   {actionModal.loan.book?.judul} · {actionModal.loan.no_hp_normal}
@@ -694,7 +691,7 @@ export function AdminLoansClient({
                         ? 'Contoh: Peminjam tidak hadir mengambil buku; stok +1 dikembalikan.'
                         : 'Tuliskan alasan keputusan...'
                     }
-                    className="mt-1 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 p-3 text-sm"
                   />
                 </div>
               )}
@@ -705,7 +702,7 @@ export function AdminLoansClient({
                     Kondisi Buku Saat Dikembalikan *
                   </label>
                   <div className="mt-2 space-y-2 text-xs">
-                    <label className="flex items-start gap-2 rounded-xl border border-[#90CAF9] p-3 cursor-pointer">
+                    <label className="flex items-start gap-2 rounded-xl border border-[#BBDEFB] p-3 cursor-pointer">
                       <input
                         type="radio"
                         name="condition"
@@ -721,13 +718,13 @@ export function AdminLoansClient({
                       </div>
                     </label>
 
-                    <label className="flex items-start gap-2 rounded-xl border border-[#90CAF9] p-3 cursor-pointer">
+                    <label className="flex items-start gap-2 rounded-xl border border-[#BBDEFB] p-3 cursor-pointer">
                       <input
                         type="radio"
                         name="condition"
                         checked={returnCondition === 'perlu_pemeriksaan'}
                         onChange={() => setReturnCondition('perlu_pemeriksaan')}
-                        className="mt-0.5 accent-[#9A6712]"
+                        className="mt-0.5 accent-[#9A5D12]"
                       />
                       <div>
                         <strong className="text-[#0B2545]">Perlu Pemeriksaan / Rusak Ringan</strong>
@@ -738,7 +735,7 @@ export function AdminLoansClient({
                       </div>
                     </label>
 
-                    <label className="flex items-start gap-2 rounded-xl border border-[#90CAF9] p-3 cursor-pointer">
+                    <label className="flex items-start gap-2 rounded-xl border border-[#BBDEFB] p-3 cursor-pointer">
                       <input
                         type="radio"
                         name="condition"
@@ -773,7 +770,7 @@ export function AdminLoansClient({
                     required={actionModal.type === 'return' && returnCondition !== 'baik'}
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-2.5 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 p-2.5 text-sm"
                   />
                 </div>
               )}
@@ -784,11 +781,11 @@ export function AdminLoansClient({
                 </p>
               )}
 
-              <div className="flex justify-end gap-2.5 border-t border-[#90CAF9] pt-4">
+              <div className="flex justify-end gap-2.5 border-t border-[#BBDEFB] pt-4">
                 <button
                   type="button"
                   onClick={() => setActionModal(null)}
-                  className="min-h-[40px] rounded-xl border border-[#90CAF9] px-4 text-xs font-medium text-[#425B76]"
+                  className="min-h-[40px] rounded-xl border border-[#BBDEFB] px-4 text-xs font-medium text-[#425B76]"
                 >
                   Batal
                 </button>
@@ -814,15 +811,15 @@ export function AdminLoansClient({
           aria-label="Import Manual Pengajuan"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-6">
-            <div className="flex items-center justify-between border-b border-[#90CAF9] pb-3">
-              <h2 className="font-serif text-lg font-semibold text-[#0B2545]">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-6">
+            <div className="flex items-center justify-between border-b border-[#BBDEFB] pb-3">
+              <h2 className="font-sans text-lg font-bold tracking-tight text-[#0B2545]">
                 Import Manual Respons Google Form
               </h2>
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#90CAF9]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBDEFB]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -843,7 +840,7 @@ export function AdminLoansClient({
                   value={importForm.response_id}
                   onChange={(e) => setImportForm({ ...importForm, response_id: e.target.value })}
                   placeholder="Otomatis dibuat jika dikosongkan"
-                  className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-xs font-mono"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-xs font-mono"
                 />
               </div>
 
@@ -856,7 +853,7 @@ export function AdminLoansClient({
                     setImportForm({ ...importForm, kode_pengajuan: e.target.value })
                   }
                   placeholder="BL-2612-ABCD"
-                  className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm font-mono"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm font-mono"
                 />
               </div>
 
@@ -866,7 +863,7 @@ export function AdminLoansClient({
                   required
                   value={importForm.book_id}
                   onChange={(e) => setImportForm({ ...importForm, book_id: e.target.value })}
-                  className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                 >
                   {books.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -884,7 +881,7 @@ export function AdminLoansClient({
                   onChange={(e) =>
                     setImportForm({ ...importForm, nama_peminjam: e.target.value })
                   }
-                  className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                 />
               </div>
 
@@ -895,7 +892,7 @@ export function AdminLoansClient({
                   value={importForm.no_hp}
                   onChange={(e) => setImportForm({ ...importForm, no_hp: e.target.value })}
                   placeholder="081234567890"
-                  className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm font-mono"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm font-mono"
                 />
               </div>
 
@@ -906,7 +903,7 @@ export function AdminLoansClient({
                   rows={2}
                   value={importForm.alamat}
                   onChange={(e) => setImportForm({ ...importForm, alamat: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-2.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 p-2.5 text-sm"
                 />
               </div>
 
@@ -920,7 +917,7 @@ export function AdminLoansClient({
                   onChange={(e) =>
                     setImportForm({ ...importForm, tanggal_rencana_kembali: e.target.value })
                   }
-                  className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                 />
               </div>
 
@@ -930,11 +927,11 @@ export function AdminLoansClient({
                 </p>
               )}
 
-              <div className="flex justify-end gap-2.5 border-t border-[#90CAF9] pt-4">
+              <div className="flex justify-end gap-2.5 border-t border-[#BBDEFB] pt-4">
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}
-                  className="min-h-[40px] rounded-xl border border-[#90CAF9] px-4 text-xs font-medium text-[#425B76]"
+                  className="min-h-[40px] rounded-xl border border-[#BBDEFB] px-4 text-xs font-medium text-[#425B76]"
                 >
                   Batal
                 </button>

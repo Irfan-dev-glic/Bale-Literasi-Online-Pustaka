@@ -1,359 +1,393 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, BookOpen, Calendar, MapPin, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarClock,
+  ChevronRight,
+  Compass,
+  Library,
+  MapPin,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
 import { getPublicBooks, getPublicSettings } from '@/lib/data/public';
 import { PublicHeader } from '@/components/public/PublicHeader';
 import { PublicFooter } from '@/components/public/PublicFooter';
-import { BookCoverVisual } from '@/components/public/BookCoverVisual';
-import { BookStatusText } from '@/components/public/BookStatusText';
+import { OpenLibraryShelf } from '@/components/public/OpenLibraryShelf';
 import { MotionFade } from '@/components/public/MotionFade';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [{ data: settings, isDemoFallback: settingsDemo }, { data: allBooks, isDemoFallback: booksDemo }] =
-    await Promise.all([getPublicSettings(), getPublicBooks()]);
+  const [
+    { data: settings, isDemoFallback: settingsDemo },
+    { data: allBooks, isDemoFallback: booksDemo },
+  ] = await Promise.all([getPublicSettings(), getPublicBooks()]);
 
-  const featuredBooks = allBooks.filter((b) => b.is_featured).slice(0, 6);
-  const showcaseBooks = featuredBooks.length > 0 ? featuredBooks : allBooks.slice(0, 6);
+  const featuredBooks = allBooks.filter((b) => b.is_featured);
+  const shelfTrending = featuredBooks.length >= 4 ? featuredBooks : allBooks;
+  const availableNowBooks = allBooks.filter(
+    (b) => b.status === 'tersedia' && b.stok_tersedia > 0
+  );
+  const sastraBooks = allBooks.filter((b) =>
+    b.kategori.toLowerCase().includes('sastra') || b.kategori.toLowerCase().includes('fiksi')
+  );
   const totalAvailableCopies = allBooks.reduce((acc, b) => acc + b.stok_tersedia, 0);
   const daysText = settings.hari_kegiatan?.join(' & ') || 'Sabtu & Minggu';
 
+  const categoryCounts = new Map<string, number>();
+  allBooks.forEach((b) => {
+    categoryCounts.set(b.kategori, (categoryCounts.get(b.kategori) ?? 0) + 1);
+  });
+  const categories = Array.from(categoryCounts.entries()).sort((a, b) =>
+    a[0].localeCompare(b[0], 'id')
+  );
+
+  const welcomeCards = [
+    {
+      href: '/katalog?status=tersedia',
+      icon: BookOpen,
+      title: 'Pinjam Buku Gratis',
+      desc: `${totalAvailableCopies} eksemplar siap dipinjam saat kegiatan akhir pekan.`,
+    },
+    {
+      href: '/#cara-meminjam',
+      icon: CalendarClock,
+      title: 'Aturan & Jadwal Pinjam',
+      desc: `Maks. 1 buku aktif per nomor HP · 7 hari · ${daysText}.`,
+    },
+    {
+      href: '/katalog',
+      icon: Compass,
+      title: 'Jelajahi Rak Komunitas',
+      desc: `${allBooks.length} judul pilihan lintas ${categories.length} kategori bacaan.`,
+    },
+  ];
+
   const steps = [
     {
-      num: '01.',
-      title: 'Pilih buku yang tersedia',
-      desc: 'Telusuri katalog koleksi dan pastikan status eksemplar menunjukkan Tersedia atau Tersisa 1 sebelum mengajukan.',
+      num: '1',
+      title: 'Pilih Buku',
+      desc: 'Telusuri katalog dan pilih judul yang bertanda tersedia di rak komunitas.',
     },
     {
-      num: '02.',
-      title: 'Buat kode & isi Google Form',
-      desc: 'Klik Ajukan Peminjaman untuk memperoleh kode sementara, lalu lengkapi formulir resmi komunitas.',
+      num: '2',
+      title: 'Buat Kode & Isi Form',
+      desc: 'Klik Ajukan Peminjaman untuk kode sementara, lalu isi Google Form resmi.',
     },
     {
-      num: '03.',
-      title: 'Tunggu verifikasi pengurus',
-      desc: 'Kode pengajuan bukan bukti reservasi. Admin memeriksa ketersediaan stok dan batas 1 buku aktif per nomor HP.',
+      num: '3',
+      title: 'Verifikasi Pengurus',
+      desc: 'Kode bukan bukti reservasi. Admin memeriksa stok & batas 1 buku aktif per nomor HP.',
     },
     {
-      num: '04.',
-      title: 'Ambil & kembalikan saat kegiatan',
-      desc: 'Pengambilan dan pengembalian dilakukan langsung di lapak. Durasi pinjam maksimal 7 hari kalender.',
+      num: '4',
+      title: 'Ambil saat Kegiatan',
+      desc: 'Serah-terima di lapak akhir pekan. Masa pinjam maksimal 7 hari kalender.',
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#0B2545]">
+    <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
       <PublicHeader />
 
-      <main className="flex-1">
-        {(settingsDemo || booksDemo) && (
-          <div className="border-b border-[#90CAF9] bg-[#E3F2FD]">
-            <div className="mx-auto max-w-6xl px-4 py-2.5 text-xs text-[#0D47A1] sm:px-6">
-              Mode pratinjau katalog contoh aktif — hubungkan variabel lingkungan Supabase agar data
-              buku dan pengaturan komunitas terbaca langsung dari basis data.
+      {/* Central white framed canvas floating over #E3F2FD — exact Open Library layout rhythm */}
+      <main className="mx-auto w-full max-w-[1180px] flex-1 px-0 sm:px-4 sm:py-5 lg:px-6">
+        <div className="overflow-hidden border-y border-[#90CAF9] bg-[#FFFFFF] sm:rounded-[16px] sm:border">
+          {(settingsDemo || booksDemo) && (
+            <div className="border-b border-[#D4C39A] bg-[#FFF8E1] px-4 py-2 text-center text-xs text-[#5F4B1E] sm:px-8">
+              Mode pratinjau katalog — menampilkan {allBooks.length} contoh buku bawaan (Supabase
+              belum terhubung).
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Band 1: Hero Architectural Split + 4-Column Operational Strip */}
-        <section className="bg-[#FFFFFF]">
-          <div className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-16 lg:pb-16">
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
-              <MotionFade className="flex flex-col justify-between lg:col-span-7 lg:pr-4">
-                <div>
-                  <p className="text-sm font-medium text-[#2196F3]">
-                    Panggung Penghormatan · Desa Anjani, Lombok Timur
-                  </p>
-                  <h1 className="mt-4 max-w-2xl font-sans text-[clamp(2.25rem,4.3vw,3.65rem)] font-bold leading-[1.08] tracking-tight text-[#0B2545] text-balance">
-                    Membaca bersama di Lapak Baca — Bale Literasi
-                  </h1>
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-[#425B76]">
-                    Layanan peminjaman buku komunitas secara gratis untuk warga sekitar. Telusuri
-                    koleksi yang tersedia di katalog, ajukan lewat formulir resmi, dan ambil buku
-                    saat kegiatan akhir pekan berlangsung.
-                  </p>
-                </div>
+          {/* Open Library Welcome Hero with Cozy Library Photo Background */}
+          <MotionFade>
+            <section className="relative overflow-hidden border-b border-[#90CAF9] px-4 py-10 sm:px-8 sm:py-12">
+              <Image
+                src="/images/hero-library.jpg"
+                alt="Suasana ruang baca dan rak buku kayu Bale Literasi"
+                fill
+                priority
+                sizes="(max-width: 1180px) 100vw, 1180px"
+                referrerPolicy="no-referrer"
+                className="object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-[#0B2545]/82 via-[#0B2545]/72 to-[#0D47A1]/78"
+              />
 
-                <div className="mt-9 flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/katalog"
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#0D47A1] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1565C0] whitespace-nowrap"
-                  >
-                    <span>Lihat Katalog Buku</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <a
-                    href="#cara-meminjam"
-                    className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-[#90CAF9] bg-[#E3F2FD]/50 px-5 py-3 text-sm font-semibold text-[#0D47A1] transition-colors hover:border-[#2196F3] hover:bg-[#E3F2FD] whitespace-nowrap"
-                  >
-                    <span>Pelajari Alur Pinjam</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </MotionFade>
-
-              {/* High-Contrast Maritime Navy Operational Panel */}
-              <MotionFade delay={0.06} className="lg:col-span-5">
-                <div className="flex h-full flex-col justify-between rounded-xl bg-[#0D47A1] p-6 text-[#FFFFFF] sm:p-8">
-                  <div>
-                    <div className="flex items-center justify-between border-b border-[#90CAF9]/30 pb-4">
-                      <h2 className="font-sans text-lg font-bold tracking-tight text-[#FFFFFF]">
-                        Informasi Operasional Lapak
-                      </h2>
-                      <span className="text-xs font-medium text-[#90CAF9] tabular-nums">
-                        WITA
-                      </span>
-                    </div>
-
-                    <dl className="mt-2 divide-y divide-[#90CAF9]/25 text-sm">
-                      <div className="py-4 flex items-start gap-3">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#90CAF9]" aria-hidden="true" />
-                        <div>
-                          <dt className="text-xs font-medium text-[#90CAF9]">Lokasi Kegiatan</dt>
-                          <dd className="mt-1 text-[#FFFFFF] leading-snug">
-                            {settings.alamat_komunitas}
-                          </dd>
-                        </div>
-                      </div>
-
-                      <div className="py-4 flex items-start gap-3">
-                        <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#90CAF9]" aria-hidden="true" />
-                        <div>
-                          <dt className="text-xs font-medium text-[#90CAF9]">Jadwal Lapak</dt>
-                          <dd className="mt-1 text-[#FFFFFF] tabular-nums">
-                            {daysText}, sekitar {settings.jam_mulai}–{settings.jam_selesai} WITA
-                            {!settings.konfirmasi_jam_selesai && (
-                              <span className="mt-1 block text-xs text-[#E3F2FD]/80">
-                                Jam selesai bersifat perkiraan dan dapat disesuaikan pengurus.
-                              </span>
-                            )}
-                          </dd>
-                        </div>
-                      </div>
-
-                      <div className="py-4 flex items-start gap-3">
-                        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#90CAF9]" aria-hidden="true" />
-                        <div>
-                          <dt className="text-xs font-medium text-[#90CAF9]">Ketentuan Pinjam</dt>
-                          <dd className="mt-1 text-[#E3F2FD] leading-snug">
-                            Maksimal 1 buku aktif per orang berdasarkan nomor HP. Masa pinjam 7 hari
-                            kalender sejak serah-terima.
-                          </dd>
-                        </div>
-                      </div>
-                    </dl>
-                  </div>
-
-                  <p className="mt-4 border-t border-[#90CAF9]/30 pt-4 text-xs text-[#90CAF9]">
-                    Pengambilan & pengembalian hanya dilayani langsung di lokasi saat kegiatan
-                    berlangsung.
-                  </p>
-                </div>
-              </MotionFade>
-            </div>
-
-            {/* Full-Width 4-Column Architectural KPI Strip */}
-            <div className="mt-10 grid grid-cols-2 divide-y divide-[#90CAF9] rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/55 lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
-              <div className="p-5">
-                <p className="text-xs font-medium text-[#425B76]">Judul di Katalog</p>
-                <p className="mt-1.5 font-sans text-2xl font-bold text-[#0B2545] tabular-nums sm:text-3xl">
-                  {allBooks.length}
+              <div className="relative z-10 mx-auto max-w-4xl text-center">
+                <p className="inline-flex items-center gap-1.5 rounded-full border border-[#90CAF9]/50 bg-[#0D47A1]/65 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#E3F2FD] backdrop-blur-sm">
+                  <Library className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Selamat Datang di Lapak Baca</span>
                 </p>
-              </div>
-              <div className="p-5 border-l border-[#90CAF9] lg:border-l-0">
-                <p className="text-xs font-medium text-[#425B76]">Eksemplar Tersedia</p>
-                <p className="mt-1.5 font-sans text-2xl font-bold text-[#0D47A1] tabular-nums sm:text-3xl">
-                  {totalAvailableCopies}
-                </p>
-              </div>
-              <div className="p-5">
-                <p className="text-xs font-medium text-[#425B76]">Hari Kegiatan</p>
-                <p className="mt-1.5 font-sans text-lg font-bold text-[#0B2545] sm:text-xl">
-                  {daysText}
-                </p>
-              </div>
-              <div className="p-5 border-l border-[#90CAF9] lg:border-l-0">
-                <p className="text-xs font-medium text-[#425B76]">Batas Pinjam</p>
-                <p className="mt-1.5 font-sans text-lg font-bold text-[#0B2545] tabular-nums sm:text-xl">
-                  7 Hari Kalender
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        {/* Band 2: Buku Pilihan Pekan Ini */}
-        <section className="border-t border-[#90CAF9] bg-[#E3F2FD]">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#90CAF9] pb-6">
-              <div>
-                <p className="text-sm font-medium text-[#2196F3]">Koleksi Terpilih</p>
-                <h2 className="mt-1.5 font-sans text-2xl font-bold tracking-tight text-[#0B2545] sm:text-3xl">
-                  Buku Pilihan Pekan Ini
-                </h2>
-                <p className="mt-2 max-w-2xl text-sm text-[#425B76]">
-                  Sebagian bacaan sastra, pemikiran, sejarah lokal, dan buku anak yang dapat
-                  langsung Anda ajukan dari katalog kami.
-                </p>
-              </div>
-              <Link
-                href="/katalog"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#90CAF9] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#0D47A1] transition-colors hover:border-[#2196F3] whitespace-nowrap"
-              >
-                <span>Buka seluruh katalog</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
+                <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-[#FFFFFF] sm:text-5xl text-balance">
+                  Satu Rak Terbuka untuk Semua Pembaca di Desa Anjani
+                </h1>
 
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {showcaseBooks.map((book) => (
-                <Link
-                  key={book.id}
-                  href={`/buku/${book.slug}`}
-                  className="group flex gap-4 rounded-xl border border-[#90CAF9] bg-[#FFFFFF] p-4 transition-colors duration-150 hover:border-[#2196F3]"
+                <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#E3F2FD] sm:text-base">
+                  Katalog buku gratis milik komunitas Bale Literasi. Cari judul favoritmu, buat
+                  kode pengajuan, dan ambil langsung saat kegiatan {daysText}.
+                </p>
+
+                {/* Signature Elliptical Hero Search Bar */}
+                <form
+                  action="/katalog"
+                  method="GET"
+                  className="mx-auto mt-6 flex max-w-xl items-center overflow-hidden rounded-full border border-[#90CAF9]/80 bg-[#FFFFFF] p-1.5 shadow-sm focus-within:border-[#2196F3]"
                 >
-                  <div className="shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5">
-                    <BookCoverVisual
-                      judul={book.judul}
-                      penulis={book.penulis}
-                      kategori={book.kategori}
-                      coverUrl={book.cover_url}
-                      size="sm"
-                    />
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col justify-between">
-                    <div>
-                      <p className="text-xs font-medium text-[#425B76] truncate">
-                        {book.kategori}
-                        {book.tahun_terbit ? ` · ${book.tahun_terbit}` : ''}
-                      </p>
-                      <h3 className="mt-1 font-serif text-base font-semibold leading-snug text-[#0B2545] group-hover:text-[#0D47A1] line-clamp-2">
-                        {book.judul}
-                      </h3>
-                      <p className="mt-1 text-xs text-[#425B76] truncate">{book.penulis}</p>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-[#90CAF9]/70 pt-2.5">
-                      <BookStatusText
-                        status={book.status}
-                        stokTersedia={book.stok_tersedia}
-                        stokTotal={book.stok_total}
-                      />
-                      <span className="text-xs font-semibold text-[#0D47A1] whitespace-nowrap">
-                        Detail →
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+                  <select
+                    name="status"
+                    aria-label="Filter ketersediaan"
+                    defaultValue=""
+                    className="hidden sm:block h-10 shrink-0 rounded-l-full border-r border-[#BBDEFB] bg-transparent pl-4 pr-2.5 text-xs font-semibold text-[#0B2545] focus:outline-none cursor-pointer"
+                  >
+                    <option value="">Semua</option>
+                    <option value="tersedia">Tersedia</option>
+                    <option value="habis">Habis</option>
+                  </select>
+                  <input
+                    type="search"
+                    name="q"
+                    placeholder="Cari judul buku, penulis, kategori, atau ISBN..."
+                    aria-label="Cari buku dalam katalog"
+                    className="h-10 min-w-0 flex-1 bg-transparent pl-4 pr-2 text-sm text-[#0B2545] placeholder:text-[#425B76]/80 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#0D47A1] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1565C0]"
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                    <span>Cari</span>
+                  </button>
+                </form>
 
-        {/* Band 3: Cara Meminjam Buku (Numbered Editorial Workflow) */}
-        <section id="cara-meminjam" className="border-t border-[#90CAF9] bg-[#FFFFFF]">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-            <div className="grid gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-4">
-                <p className="text-sm font-medium text-[#2196F3]">Alur Peminjaman</p>
-                <h2 className="mt-1.5 font-sans text-2xl font-bold tracking-tight text-[#0B2545] sm:text-3xl text-balance">
+                {/* Iconic Open Library 3-Card Welcome Strip */}
+                <div className="mt-8 grid gap-3 sm:grid-cols-3 text-left">
+                  {welcomeCards.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <Link
+                        key={card.title}
+                        href={card.href}
+                        className="group flex items-start gap-3 rounded-[14px] border border-[#90CAF9]/55 bg-[#FFFFFF]/95 p-4 text-[#0B2545] backdrop-blur-sm transition-colors hover:border-[#2196F3] hover:bg-[#FFFFFF]"
+                      >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E3F2FD] text-[#0D47A1] transition-colors group-hover:bg-[#0D47A1] group-hover:text-[#FFFFFF]">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="flex items-center justify-between gap-1 text-xs font-bold text-[#0B2545] group-hover:text-[#0D47A1]">
+                            <span>{card.title}</span>
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#425B76]" aria-hidden="true" />
+                          </p>
+                          <p className="mt-1 text-[11px] leading-snug text-[#425B76]">{card.desc}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          </MotionFade>
+
+          {/* Horizontal Open Library Bookshelf Rows */}
+          <div className="px-4 py-8 sm:px-8 sm:py-10 space-y-10">
+            <OpenLibraryShelf
+              title="Buku Pilihan di Rak"
+              viewAllHref="/katalog"
+              viewAllLabel="Lihat semua"
+              books={shelfTrending}
+            />
+
+            {availableNowBooks.length > 0 && (
+              <OpenLibraryShelf
+                title="Siap Dipinjam Akhir Pekan Ini"
+                viewAllHref="/katalog?status=tersedia"
+                viewAllLabel="Semua yang tersedia"
+                books={availableNowBooks}
+              />
+            )}
+
+            {sastraBooks.length > 0 && (
+              <OpenLibraryShelf
+                title="Sastra & Fiksi Nusantara"
+                viewAllHref="/katalog?kategori=Sastra%20%26%20Fiksi"
+                viewAllLabel="Lihat kategori"
+                books={sastraBooks}
+              />
+            )}
+
+            {/* Open Library "Browse by Subject" Icon Tiles */}
+            <section className="pt-2">
+              <div className="mb-3 flex items-baseline justify-between gap-4 border-b border-[#BBDEFB] pb-2">
+                <h2 className="font-serif text-lg font-bold text-[#0D47A1] sm:text-[21px]">
+                  Telusuri Berdasarkan Kategori
+                </h2>
+                <Link
+                  href="/katalog"
+                  className="text-xs font-semibold text-[#0D47A1] hover:underline whitespace-nowrap"
+                >
+                  Semua kategori →
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {categories.map(([cat, count]) => (
+                  <Link
+                    key={cat}
+                    href={`/katalog?kategori=${encodeURIComponent(cat)}`}
+                    className="group flex flex-col items-center rounded-[12px] border border-[#BBDEFB] bg-[#F5FAFF] px-3 py-4 text-center transition-colors hover:border-[#0D47A1] hover:bg-[#E3F2FD]/60"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF] border border-[#BBDEFB] text-[#0D47A1] group-hover:bg-[#0D47A1] group-hover:text-[#FFFFFF] transition-colors">
+                      <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="mt-2.5 text-xs font-bold text-[#0B2545] group-hover:text-[#0D47A1] line-clamp-2">
+                      {cat}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#425B76] tabular-nums">{count} judul</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            {/* Open Library "About the Project" + Stats Split */}
+            <section className="rounded-[14px] border border-[#BBDEFB] bg-[#F0F7FF] p-5 sm:p-7">
+              <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-7">
+                  <h2 className="font-serif text-xl font-bold text-[#0B2545] sm:text-2xl">
+                    Tentang Lapak Baca Bale Literasi
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#425B76]">
+                    Inisiatif ruang baca warga yang menghadirkan akses buku secara gratis dan tertib.
+                    Setiap pengajuan peminjaman diverifikasi pengurus sebelum serah-terima di lokasi
+                    kegiatan akhir pekan.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    <Link
+                      href="/katalog"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0D47A1] px-5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1565C0]"
+                    >
+                      <span>Buka Katalog Lengkap</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      href="/#jadwal-lokasi"
+                      className="inline-flex min-h-[38px] items-center rounded-full border border-[#90CAF9] bg-[#FFFFFF] px-5 text-xs font-semibold text-[#0D47A1] transition-colors hover:border-[#0D47A1]"
+                    >
+                      Lokasi &amp; Jadwal
+                    </Link>
+                  </div>
+                </div>
+
+                <dl className="lg:col-span-5 grid grid-cols-2 gap-3 text-center">
+                  <div className="rounded-[12px] border border-[#BBDEFB] bg-[#FFFFFF] p-3.5">
+                    <dt className="text-[11px] font-medium text-[#425B76]">Total Judul</dt>
+                    <dd className="mt-1 font-serif text-2xl font-bold text-[#0D47A1] tabular-nums">
+                      {allBooks.length}
+                    </dd>
+                  </div>
+                  <div className="rounded-[12px] border border-[#BBDEFB] bg-[#FFFFFF] p-3.5">
+                    <dt className="text-[11px] font-medium text-[#425B76]">Tersedia</dt>
+                    <dd className="mt-1 font-serif text-2xl font-bold text-[#2D6A4F] tabular-nums">
+                      {totalAvailableCopies}
+                    </dd>
+                  </div>
+                  <div className="rounded-[12px] border border-[#BBDEFB] bg-[#FFFFFF] p-3.5">
+                    <dt className="text-[11px] font-medium text-[#425B76]">Batas Aktif</dt>
+                    <dd className="mt-1 font-serif text-lg font-bold text-[#0B2545]">
+                      1 Buku / HP
+                    </dd>
+                  </div>
+                  <div className="rounded-[12px] border border-[#BBDEFB] bg-[#FFFFFF] p-3.5">
+                    <dt className="text-[11px] font-medium text-[#425B76]">Masa Pinjam</dt>
+                    <dd className="mt-1 font-serif text-lg font-bold text-[#0B2545]">7 Hari</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
+            {/* 4-Step Borrow Procedure */}
+            <section id="cara-meminjam" className="scroll-mt-24">
+              <div className="mb-3 border-b border-[#BBDEFB] pb-2">
+                <h2 className="font-serif text-lg font-bold text-[#0D47A1] sm:text-[21px]">
                   Cara Meminjam Buku
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#425B76]">
-                  Tanpa perlu membuat akun peminjam. Setiap pengajuan diperiksa terlebih dahulu
-                  oleh admin Bale Literasi sebelum stok buku disiapkan di lapak.
-                </p>
-                <div className="mt-6">
-                  <Link
-                    href="/katalog"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0D47A1] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1565C0]"
+              </div>
+              <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {steps.map((step) => (
+                  <li
+                    key={step.num}
+                    className="rounded-[12px] border border-[#BBDEFB] bg-[#F5FAFF] p-4"
                   >
-                    <span>Pilih Buku Sekarang</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0D47A1] font-mono text-xs font-bold text-[#FFFFFF]">
+                      {step.num}
+                    </span>
+                    <h3 className="mt-3 text-sm font-bold text-[#0B2545]">{step.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#425B76]">{step.desc}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {/* Schedule, Location & Privacy */}
+            <section
+              id="jadwal-lokasi"
+              className="grid gap-5 border-t border-[#BBDEFB] pt-8 scroll-mt-24 md:grid-cols-2"
+            >
+              <div className="rounded-[12px] border border-[#BBDEFB] bg-[#F0F7FF] p-5">
+                <div className="flex items-center gap-2 text-[#0D47A1]">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                  <h2 className="font-serif text-lg font-bold text-[#0B2545]">
+                    Jadwal &amp; Lokasi Kegiatan
+                  </h2>
                 </div>
-              </div>
-
-              <div className="lg:col-span-8">
-                <ol className="divide-y divide-[#90CAF9] border-y border-[#90CAF9]">
-                  {steps.map((step) => (
-                    <li
-                      key={step.num}
-                      className="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                    >
-                      <span className="font-mono text-base font-semibold text-[#2196F3] tabular-nums sm:col-span-2">
-                        {step.num}
-                      </span>
-                      <div className="sm:col-span-10">
-                        <h3 className="font-sans text-lg font-bold text-[#0B2545]">
-                          {step.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#425B76]">{step.desc}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Band 4: Lokasi, Jadwal & Privasi */}
-        <section id="jadwal-lokasi" className="border-t border-[#90CAF9] bg-[#E3F2FD]">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-xl border border-[#90CAF9] bg-[#FFFFFF] p-7">
-                <p className="text-sm font-medium text-[#2196F3]">Titik Temu Komunitas</p>
-                <h2 className="mt-1.5 font-sans text-xl font-bold text-[#0B2545]">
-                  Lokasi & Kontak Komunitas
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#0B2545]">
+                <p className="mt-2.5 text-xs leading-relaxed text-[#0B2545]">
                   {settings.alamat_komunitas}
                 </p>
-
-                <dl className="mt-6 divide-y divide-[#90CAF9]/70 border-t border-[#90CAF9] text-sm">
-                  <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[#425B76]">Hari kegiatan</dt>
-                    <dd className="font-semibold text-[#0B2545] text-right">{daysText}</dd>
+                <dl className="mt-4 divide-y divide-[#DCECFB] border-t border-[#BBDEFB] text-xs">
+                  <div className="flex justify-between gap-4 py-2">
+                    <dt className="text-[#425B76]">Hari</dt>
+                    <dd className="font-semibold text-[#0B2545]">{daysText}</dd>
                   </div>
-                  <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[#425B76]">Jam buka</dt>
-                    <dd className="font-semibold text-[#0B2545] tabular-nums text-right">
+                  <div className="flex justify-between gap-4 py-2">
+                    <dt className="text-[#425B76]">Jam (WITA)</dt>
+                    <dd className="font-semibold text-[#0B2545] tabular-nums">
                       {settings.jam_mulai}–{settings.jam_selesai} WITA
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[#425B76]">Kontak resmi</dt>
-                    <dd className="font-semibold text-[#0D47A1] text-right">
-                      {settings.kontak_publik}
-                    </dd>
+                  <div className="flex justify-between gap-4 py-2">
+                    <dt className="text-[#425B76]">Kontak</dt>
+                    <dd className="font-semibold text-[#0B2545]">{settings.kontak_publik}</dd>
                   </div>
                 </dl>
               </div>
 
-              <div className="flex flex-col justify-between rounded-xl border border-[#90CAF9] bg-[#FFFFFF] p-7">
+              <div className="rounded-[12px] border border-[#BBDEFB] bg-[#F5FAFF] p-5 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="h-5 w-5 text-[#0D47A1]" aria-hidden="true" />
-                    <h2 className="font-sans text-xl font-bold text-[#0B2545]">
-                      Komitmen Privasi Data Peminjam
+                  <div className="flex items-center gap-2 text-[#2D6A4F]">
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    <h2 className="font-serif text-lg font-bold text-[#0B2545]">
+                      Privasi Peminjam
                     </h2>
                   </div>
-                  <p className="mt-4 text-sm leading-relaxed text-[#425B76]">
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#425B76]">
                     {settings.privasi_ringkas}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#425B76]">
-                    Data nama lengkap, nomor HP, atau alamat peminjam lain hanya dapat diakses oleh
-                    pengurus terautentikasi dan tidak pernah ditampilkan di halaman publik situs ini.
+                  <p className="mt-2 text-xs leading-relaxed text-[#425B76]">
+                    Data pribadi peminjam seperti nama lengkap, nomor HP, dan alamat tidak pernah
+                    ditampilkan pada halaman publik situs ini.
                   </p>
                 </div>
-
-                <div className="mt-6 border-t border-[#90CAF9] pt-4 text-xs text-[#425B76]">
+                <p className="mt-4 border-t border-[#DCECFB] pt-3 text-[11px] text-[#425B76]">
                   {settings.masa_simpan_data_note}
-                </div>
+                </p>
               </div>
-            </div>
+            </section>
           </div>
-        </section>
+        </div>
       </main>
 
       <PublicFooter settings={settings} />

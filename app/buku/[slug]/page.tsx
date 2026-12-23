@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CalendarClock, Info } from 'lucide-react';
-import { getPublicBookBySlug, getPublicSettings } from '@/lib/data/public';
+import { CalendarClock, Info } from 'lucide-react';
+import { getPublicBookBySlug, getPublicBooks, getPublicSettings } from '@/lib/data/public';
 import { PublicHeader } from '@/components/public/PublicHeader';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { BookCoverVisual } from '@/components/public/BookCoverVisual';
 import { BookStatusText } from '@/components/public/BookStatusText';
 import { BorrowRequestButton } from '@/components/public/BorrowRequestButton';
+import { OpenLibraryShelf } from '@/components/public/OpenLibraryShelf';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +17,10 @@ export default async function BookDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [{ data: settings }, { data: book }] = await Promise.all([
+  const [{ data: settings }, { data: book }, { data: allBooks }] = await Promise.all([
     getPublicSettings(),
     getPublicBookBySlug(slug),
+    getPublicBooks(),
   ]);
 
   if (!book) {
@@ -27,142 +29,208 @@ export default async function BookDetailPage({
 
   const canBorrow = book.status === 'tersedia' && book.stok_tersedia > 0;
 
+  const sameCategory = allBooks.filter(
+    (b) => b.id !== book.id && b.kategori === book.kategori
+  );
+  const otherBooks = allBooks.filter(
+    (b) => b.id !== book.id && b.kategori !== book.kategori
+  );
+  const relatedBooks = [...sameCategory, ...otherBooks].slice(0, 6);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
       <PublicHeader />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
-        <Link
-          href="/katalog"
-          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#0D47A1] hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Kembali ke Katalog</span>
-        </Link>
+      <main className="mx-auto w-full max-w-[1180px] flex-1 px-0 sm:px-4 sm:py-5 lg:px-6">
+        <div className="overflow-hidden border-y border-[#90CAF9] bg-[#FFFFFF] sm:rounded-[16px] sm:border">
+          {/* Breadcrumb Bar */}
+          <div className="border-b border-[#BBDEFB] bg-[#F5FAFF] px-4 py-3 text-xs text-[#425B76] sm:px-8">
+            <Link href="/" className="text-[#0D47A1] hover:underline">
+              Beranda
+            </Link>
+            <span className="mx-1.5">/</span>
+            <Link href="/katalog" className="text-[#0D47A1] hover:underline">
+              Katalog
+            </Link>
+            <span className="mx-1.5">/</span>
+            <Link
+              href={`/katalog?kategori=${encodeURIComponent(book.kategori)}`}
+              className="text-[#0D47A1] hover:underline"
+            >
+              {book.kategori}
+            </Link>
+            <span className="mx-1.5">/</span>
+            <span className="text-[#0B2545]">{book.judul}</span>
+          </div>
 
-        <article className="mt-5 rounded-xl border border-[#90CAF9] bg-[#FFFFFF] p-6 sm:p-8 lg:p-10">
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Sampul */}
-            <div className="lg:col-span-4 flex justify-center lg:justify-start">
-              <BookCoverVisual
-                judul={book.judul}
-                penulis={book.penulis}
-                kategori={book.kategori}
-                coverUrl={book.cover_url}
-                size="lg"
-              />
-            </div>
-
-            {/* Detail & Aksi */}
-            <div className="lg:col-span-8 flex flex-col justify-between">
-              <div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#425B76]">
-                  <span className="text-[#2196F3]">{book.kategori}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{book.lokasi_rak}</span>
-                  {book.tahun_terbit && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{book.tahun_terbit}</span>
-                    </>
-                  )}
+          <div className="px-4 py-7 sm:px-8 sm:py-9">
+            {/* Classic Open Library Work Page 2-Column Split */}
+            <article className="grid gap-8 lg:grid-cols-12">
+              {/* Left Cover & Borrow Action Box */}
+              <div className="lg:col-span-3 flex flex-col items-center lg:items-stretch">
+                <div className="w-full max-w-[240px]">
+                  <BookCoverVisual
+                    judul={book.judul}
+                    penulis={book.penulis}
+                    kategori={book.kategori}
+                    coverUrl={book.cover_url}
+                    size="lg"
+                  />
                 </div>
 
-                <h1 className="mt-3 font-serif text-2xl font-semibold leading-tight text-[#0B2545] sm:text-4xl text-balance">
-                  {book.judul}
-                </h1>
-                <p className="mt-2 text-base font-medium text-[#425B76]">
-                  Oleh {book.penulis}
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-[#90CAF9] py-4">
+                <div className="mt-4 w-full max-w-[240px] space-y-3 rounded-[4px] border border-[#BBDEFB] bg-[#F0F7FF] p-3.5">
                   <BookStatusText
                     status={book.status}
                     stokTersedia={book.stok_tersedia}
                     stokTotal={book.stok_total}
                   />
-                  <span aria-hidden="true" className="text-[#90CAF9]">
-                    |
-                  </span>
-                  <span className="text-xs text-[#425B76] tabular-nums">
-                    Stok tersedia <strong className="text-[#0B2545]">{book.stok_tersedia}</strong>{' '}
-                    dari <strong className="text-[#0B2545]">{book.stok_total}</strong> eksemplar
-                  </span>
-                </div>
 
-                {/* Sinopsis */}
-                <div className="mt-6">
-                  <h2 className="text-sm font-bold text-[#0B2545]">Sinopsis</h2>
-                  <p className="mt-2 max-w-prose text-sm leading-relaxed text-[#425B76]">
-                    {book.sinopsis || 'Sinopsis singkat buku belum ditambahkan oleh pengurus.'}
-                  </p>
-                </div>
-
-                {/* Metadata Teknis */}
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[#90CAF9] pt-6 text-sm sm:grid-cols-4">
-                  <div>
-                    <dt className="text-xs text-[#425B76]">Penerbit</dt>
-                    <dd className="mt-1 font-semibold text-[#0B2545]">{book.penerbit || '—'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-[#425B76]">Tahun Terbit</dt>
-                    <dd className="mt-1 font-semibold text-[#0B2545] tabular-nums">
-                      {book.tahun_terbit || '—'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-[#425B76]">ISBN</dt>
-                    <dd className="mt-1 font-mono text-xs font-semibold text-[#0B2545] tabular-nums">
-                      {book.isbn || '—'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-[#425B76]">Lokasi Rak</dt>
-                    <dd className="mt-1 font-semibold text-[#0B2545]">{book.lokasi_rak}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              {/* Tombol Pengajuan & Ketentuan */}
-              <div className="mt-8 border-t border-[#90CAF9] pt-6">
-                {canBorrow ? (
-                  <div className="space-y-4">
+                  {canBorrow ? (
                     <BorrowRequestButton
                       bookId={book.id}
                       bookSlug={book.slug}
                       disabled={!canBorrow}
+                      fullWidth
                     />
-                    <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#425B76]">
-                      <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#0D47A1]" aria-hidden="true" />
-                      <p>
-                        Pengambilan buku hanya dilayani saat kegiatan{' '}
-                        {settings.hari_kegiatan?.join('–')} ({settings.jam_mulai}–
-                        {settings.jam_selesai} WITA). Maksimal 1 buku aktif per orang dan masa
-                        pinjam 7 hari kalender.
-                      </p>
+                  ) : (
+                    <div className="rounded-full border border-[#90CAF9] bg-[#E3F2FD] px-3 py-2 text-center text-xs font-semibold text-[#425B76]">
+                      {book.status === 'dalam_perbaikan'
+                        ? 'Dalam Perbaikan'
+                        : 'Stok Habis Sementara'}
                     </div>
+                  )}
+
+                  <p className="text-[11px] leading-relaxed text-[#425B76] tabular-nums">
+                    Tersedia <strong className="text-[#0B2545]">{book.stok_tersedia}</strong> dari{' '}
+                    <strong className="text-[#0B2545]">{book.stok_total}</strong> eksemplar.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Bibliographic Work Details */}
+              <div className="lg:col-span-9 space-y-6">
+                <div className="border-b border-[#BBDEFB] pb-5">
+                  <h1 className="font-serif text-2xl font-bold leading-tight text-[#0B2545] sm:text-4xl text-balance">
+                    {book.judul}
+                  </h1>
+                  <p className="mt-2 text-base text-[#425B76]">
+                    oleh{' '}
+                    <Link
+                      href={`/katalog?q=${encodeURIComponent(book.penulis)}`}
+                      className="font-semibold text-[#0D47A1] hover:underline"
+                    >
+                      {book.penulis}
+                    </Link>
+                  </p>
+                </div>
+
+                {/* Compact Open Library 4-Item Summary Bar */}
+                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="rounded-[4px] border border-[#BBDEFB] bg-[#F5FAFF] px-3 py-2.5 text-center">
+                    <dt className="text-[11px] text-[#425B76]">Tahun Terbit</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-[#0B2545] tabular-nums">
+                      {book.tahun_terbit || '—'}
+                    </dd>
+                  </div>
+                  <div className="rounded-[4px] border border-[#BBDEFB] bg-[#F5FAFF] px-3 py-2.5 text-center">
+                    <dt className="text-[11px] text-[#425B76]">Kategori</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-[#0B2545] truncate">
+                      {book.kategori}
+                    </dd>
+                  </div>
+                  <div className="rounded-[4px] border border-[#BBDEFB] bg-[#F5FAFF] px-3 py-2.5 text-center">
+                    <dt className="text-[11px] text-[#425B76]">Stok Tersedia</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-[#0D47A1] tabular-nums">
+                      {book.stok_tersedia} / {book.stok_total}
+                    </dd>
+                  </div>
+                  <div className="rounded-[4px] border border-[#BBDEFB] bg-[#F5FAFF] px-3 py-2.5 text-center">
+                    <dt className="text-[11px] text-[#425B76]">Lokasi Rak</dt>
+                    <dd className="mt-0.5 text-xs font-bold text-[#0B2545] truncate">
+                      {book.lokasi_rak}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* Synopsis */}
+                <div>
+                  <h2 className="border-b border-[#BBDEFB] pb-1.5 text-sm font-bold text-[#0B2545]">
+                    Tentang Buku Ini
+                  </h2>
+                  <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#0B2545]">
+                    {book.sinopsis || 'Sinopsis singkat buku belum ditambahkan oleh pengurus.'}
+                  </p>
+                </div>
+
+                {/* Classic Bibliographic Details Table */}
+                <div>
+                  <h2 className="border-b border-[#BBDEFB] pb-1.5 text-sm font-bold text-[#0B2545]">
+                    Detail Edisi &amp; Lokasi
+                  </h2>
+                  <dl className="mt-2 divide-y divide-[#DCECFB] text-sm">
+                    <div className="grid grid-cols-3 gap-4 py-2.5">
+                      <dt className="text-xs font-medium text-[#425B76]">Penerbit</dt>
+                      <dd className="col-span-2 text-xs text-[#0B2545]">{book.penerbit || '—'}</dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-2.5">
+                      <dt className="text-xs font-medium text-[#425B76]">Tahun Terbit</dt>
+                      <dd className="col-span-2 text-xs text-[#0B2545] tabular-nums">
+                        {book.tahun_terbit || '—'}
+                      </dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-2.5">
+                      <dt className="text-xs font-medium text-[#425B76]">ISBN</dt>
+                      <dd className="col-span-2 font-mono text-xs text-[#0B2545] tabular-nums">
+                        {book.isbn || '—'}
+                      </dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-2.5">
+                      <dt className="text-xs font-medium text-[#425B76]">Lokasi Rak</dt>
+                      <dd className="col-span-2 text-xs text-[#0B2545]">{book.lokasi_rak}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Operational Borrow Notice */}
+                {canBorrow ? (
+                  <div className="flex items-start gap-2.5 rounded-[4px] border border-[#BBDEFB] bg-[#EEF6FD] p-3.5 text-xs leading-relaxed text-[#425B76]">
+                    <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#0D47A1]" aria-hidden="true" />
+                    <p>
+                      Pengambilan buku hanya dilayani saat kegiatan{' '}
+                      {settings.hari_kegiatan?.join('–')} ({settings.jam_mulai}–
+                      {settings.jam_selesai} WITA). Maksimal 1 buku aktif per orang dan masa pinjam
+                      7 hari kalender sejak tanggal serah-terima.
+                    </p>
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-[#90CAF9] bg-[#E3F2FD]/60 p-4 text-sm text-[#425B76]">
-                    <div className="flex items-start gap-2.5">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2196F3]" aria-hidden="true" />
-                      <div>
-                        <p className="font-semibold text-[#0B2545]">
-                          Tautan pengajuan belum tersedia saat ini
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed">
-                          {book.status === 'dalam_perbaikan'
-                            ? 'Eksemplar buku sedang dalam pemeriksaan atau perbaikan oleh pengurus.'
-                            : 'Seluruh eksemplar sedang dipinjam atau direservasi. Silakan cek kembali setelah kegiatan akhir pekan.'}
-                        </p>
-                      </div>
+                  <div className="flex items-start gap-2.5 rounded-[4px] border border-[#D4C39A] bg-[#FFF8E1] p-3.5 text-xs leading-relaxed text-[#5F4B1E]">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9A5D12]" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold">Tautan pengajuan belum tersedia saat ini</p>
+                      <p className="mt-0.5">
+                        {book.status === 'dalam_perbaikan'
+                          ? 'Eksemplar buku sedang dalam pemeriksaan atau perbaikan oleh pengurus.'
+                          : 'Seluruh eksemplar sedang dipinjam atau direservasi. Silakan cek kembali setelah kegiatan akhir pekan.'}
+                      </p>
                     </div>
                   </div>
                 )}
               </div>
-            </div>
+            </article>
+
+            {/* Related Books Shelf Carousel */}
+            {relatedBooks.length > 0 && (
+              <div className="mt-12 border-t border-[#BBDEFB] pt-8">
+                <OpenLibraryShelf
+                  title="Koleksi Lainnya di Rak Kami"
+                  viewAllHref="/katalog"
+                  viewAllLabel="Lihat semua buku"
+                  books={relatedBooks}
+                />
+              </div>
+            )}
           </div>
-        </article>
+        </div>
       </main>
 
       <PublicFooter settings={settings} />

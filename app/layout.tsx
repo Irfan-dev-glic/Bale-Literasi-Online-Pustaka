@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Fraunces, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -16,10 +16,10 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-jetbrains',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-ibm-mono',
   display: 'swap',
 });
 
@@ -45,11 +45,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${fraunces.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#E3F2FD] font-sans text-[#0B2545] antialiased selection:bg-[#2196F3]/20 selection:text-[#0D47A1]"
+        className="min-h-screen bg-[#E3F2FD] font-sans text-[#0B2545] antialiased selection:bg-[#90CAF9] selection:text-[#0B2545]"
       >
         {children}
       </body>

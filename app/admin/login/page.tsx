@@ -64,13 +64,13 @@ function AdminLoginForm() {
           <span>Kembali ke Situs Publik</span>
         </Link>
 
-        <div className="mt-4 rounded-xl border border-[#90CAF9] bg-[#FFFFFF] p-6 sm:p-8">
-          <div className="flex items-center gap-2.5 text-[#2196F3]">
+        <div className="mt-4 rounded-[6px] border border-[#90CAF9] bg-[#FFFFFF] p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-[#0D47A1]">
             <Lock className="h-4 w-4" aria-hidden="true" />
             <span className="text-xs font-semibold tracking-wide">Dasbor Pengurus</span>
           </div>
 
-          <h1 className="mt-3 font-sans text-2xl font-bold tracking-tight text-[#0B2545]">
+          <h1 className="mt-3 font-serif text-2xl font-bold text-[#0B2545]">
             Masuk Admin Bale Literasi
           </h1>
           <p className="mt-1.5 text-sm text-[#425B76]">
@@ -106,7 +106,7 @@ function AdminLoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin1@baleliterasi.id"
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3.5 text-sm text-[#0B2545] placeholder:text-[#425B76]/60 focus:border-[#2196F3] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3.5 text-sm text-[#0B2545] placeholder:text-[#425B76]/60 focus:border-[#0D47A1] focus:outline-none"
                 />
               </div>
 
@@ -125,7 +125,7 @@ function AdminLoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3.5 text-sm text-[#0B2545] placeholder:text-[#425B76]/60 focus:border-[#2196F3] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3.5 text-sm text-[#0B2545] placeholder:text-[#425B76]/60 focus:border-[#0D47A1] focus:outline-none"
                 />
               </div>
 

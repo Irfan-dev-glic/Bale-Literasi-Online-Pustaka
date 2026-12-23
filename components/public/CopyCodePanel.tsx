@@ -23,21 +23,21 @@ export function CopyCodePanel({ kode, googleFormUrl, bookTitle }: CopyCodePanelP
   }
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/65 p-5">
+    <div className="space-y-4">
+      <div className="rounded-[4px] border border-[#BBDEFB] bg-[#EEF6FD] p-5">
         <p className="text-xs font-medium text-[#425B76]">Kode Pengajuan Sementara</p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <code className="font-mono text-2xl font-semibold tracking-wider text-[#0D47A1] tabular-nums">
+          <code className="font-mono text-2xl font-bold tracking-wider text-[#0D47A1] tabular-nums">
             {kode}
           </code>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#90CAF9] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#0D47A1] transition-colors hover:border-[#2196F3]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#90CAF9] bg-[#FFFFFF] px-4 py-1.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#0D47A1] hover:text-[#0D47A1]"
           >
             {copied ? (
               <>
-                <Check className="h-4 w-4 text-[#2196F3]" aria-hidden="true" />
+                <Check className="h-4 w-4 text-[#2D6A4F]" aria-hidden="true" />
                 <span>Tersalin</span>
               </>
             ) : (
@@ -59,18 +59,18 @@ export function CopyCodePanel({ kode, googleFormUrl, bookTitle }: CopyCodePanelP
           href={googleFormUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#0D47A1] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1565C0]"
+          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#0D47A1] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1565C0]"
         >
           <span>Lanjut Isi Google Form Peminjaman</span>
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </a>
       ) : (
-        <div className="rounded-xl border border-[#E8B84B] bg-[#E8B84B]/10 p-4 text-sm text-[#0B2545]">
+        <div className="rounded-[4px] border border-[#D4C39A] bg-[#FFF8E1] p-4 text-sm text-[#0B2545]">
           <p className="font-semibold">Tautan Google Form belum dikonfigurasi oleh admin</p>
           <p className="mt-1 text-xs leading-relaxed text-[#425B76]">
             Pengurus Bale Literasi perlu mengisi URL Google Form di halaman{' '}
-            <span className="font-medium text-[#0B2545]">/admin/pengaturan</span> agar tombol formulir
-            aktif.
+            <span className="font-medium text-[#0B2545]">/admin/pengaturan</span> agar tombol
+            formulir aktif.
           </p>
         </div>
       )}

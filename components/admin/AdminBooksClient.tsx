@@ -225,18 +225,18 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#90CAF9] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#BBDEFB] pb-5">
         <div>
-          <p className="text-xs font-semibold text-[#0D47A1]">Inventaris Koleksi</p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-[#0B2545] sm:text-3xl">
-            Kelola Buku & Stok
+          <p className="text-sm font-medium text-[#0D47A1]">Inventaris Koleksi</p>
+          <h1 className="mt-1 font-sans text-2xl font-bold tracking-tight text-[#0B2545] sm:text-3xl">
+            Kelola Buku &amp; Stok
           </h1>
         </div>
 
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0D47A1] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#1565C0]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0D47A1] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#1565C0]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Tambah Buku</span>
@@ -244,8 +244,8 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
       </div>
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#2196F3]/40 bg-[#FFFFFF] p-3.5 text-xs font-medium text-[#0D47A1]">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2196F3]" aria-hidden="true" />
+        <div className="flex items-center gap-2 rounded-xl border border-[#0D47A1]/40 bg-[#FFFFFF] p-3.5 text-xs font-medium text-[#0D47A1]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0D47A1]" aria-hidden="true" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -267,26 +267,26 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari judul, penulis, kategori, atau lokasi rak..."
-          className="h-11 w-full rounded-xl border border-[#90CAF9] bg-[#FFFFFF] pl-10 pr-4 text-sm text-[#0B2545] focus:border-[#2196F3] focus:outline-none"
+          className="h-11 w-full rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] pl-10 pr-4 text-sm text-[#0B2545] focus:border-[#0D47A1] focus:outline-none"
         />
       </div>
 
       {/* Tabel Buku */}
-      <div className="rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] overflow-hidden">
+      <div className="rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#90CAF9] bg-[#E3F2FD]/60 text-xs text-[#425B76]">
-                <th className="px-4 py-3 font-medium">Judul & Penulis</th>
-                <th className="px-4 py-3 font-medium">Kategori & Rak</th>
+              <tr className="border-b border-[#BBDEFB] bg-[#EEF6FD]/60 text-xs text-[#425B76]">
+                <th className="px-4 py-3 font-medium">Judul &amp; Penulis</th>
+                <th className="px-4 py-3 font-medium">Kategori &amp; Rak</th>
                 <th className="px-4 py-3 font-medium">Stok (Tersedia / Total)</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#90CAF9]">
+            <tbody className="divide-y divide-[#BBDEFB]">
               {filteredBooks.map((book) => (
-                <tr key={book.id} className="hover:bg-[#E3F2FD]/35">
+                <tr key={book.id} className="hover:bg-[#EEF6FD]/35">
                   <td className="px-4 py-3.5">
                     <p className="font-serif font-semibold text-[#0B2545]">{book.judul}</p>
                     <p className="text-xs text-[#425B76]">
@@ -303,7 +303,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     <span className="text-[#425B76]"> / {book.stok_total}</span>
                     {book.stok_perbaikan > 0 && (
                       <div className="mt-1.5 space-y-1">
-                        <p className="text-[11px] font-sans text-[#9A6712]">
+                        <p className="text-[11px] font-sans text-[#9A5D12]">
                           {book.stok_perbaikan} eksemplar menunggu pemeriksaan
                         </p>
                         <div className="flex flex-wrap gap-1.5 font-sans">
@@ -338,7 +338,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     <button
                       type="button"
                       onClick={() => openEdit(book)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#90CAF9] px-3 text-xs font-medium text-[#0D47A1] hover:border-[#2196F3]"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#BBDEFB] px-3 text-xs font-medium text-[#0D47A1] hover:border-[#0D47A1]"
                     >
                       <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Edit</span>
@@ -366,16 +366,16 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
           aria-label={form.id ? 'Edit Buku' : 'Tambah Buku'}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#90CAF9] bg-[#FFFFFF] p-6">
-            <div className="flex items-center justify-between border-b border-[#90CAF9] pb-4">
-              <h2 className="font-serif text-xl font-semibold text-[#0B2545]">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] p-6">
+            <div className="flex items-center justify-between border-b border-[#BBDEFB] pb-4">
+              <h2 className="font-sans text-xl font-bold tracking-tight text-[#0B2545]">
                 {form.id ? 'Edit Data Buku' : 'Tambah Buku Baru'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Tutup modal"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#90CAF9] text-[#425B76] hover:text-[#0D47A1]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#BBDEFB] text-[#425B76] hover:text-[#0D47A1]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -389,7 +389,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     required
                     value={form.judul}
                     onChange={(e) => setForm({ ...form, judul: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   />
                 </div>
 
@@ -399,7 +399,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     required
                     value={form.penulis}
                     onChange={(e) => setForm({ ...form, penulis: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   />
                 </div>
 
@@ -409,7 +409,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     required
                     value={form.kategori}
                     onChange={(e) => setForm({ ...form, kategori: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   />
                 </div>
 
@@ -418,7 +418,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                   <input
                     value={form.penerbit}
                     onChange={(e) => setForm({ ...form, penerbit: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   />
                 </div>
 
@@ -430,7 +430,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     max={2100}
                     value={form.tahun_terbit}
                     onChange={(e) => setForm({ ...form, tahun_terbit: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                   <input
                     value={form.isbn}
                     onChange={(e) => setForm({ ...form, isbn: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm font-mono"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm font-mono"
                   />
                 </div>
 
@@ -449,7 +449,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     required
                     value={form.lokasi_rak}
                     onChange={(e) => setForm({ ...form, lokasi_rak: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   />
                 </div>
 
@@ -461,7 +461,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     required
                     value={form.stok_total}
                     onChange={(e) => setForm({ ...form, stok_total: Number(e.target.value) })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm tabular-nums"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm tabular-nums"
                   />
                 </div>
 
@@ -475,7 +475,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     required
                     value={form.stok_tersedia}
                     onChange={(e) => setForm({ ...form, stok_tersedia: Number(e.target.value) })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm tabular-nums"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm tabular-nums"
                   />
                 </div>
 
@@ -488,7 +488,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     min={0}
                     value={form.stok_perbaikan}
                     onChange={(e) => setForm({ ...form, stok_perbaikan: Number(e.target.value) })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm tabular-nums"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm tabular-nums"
                   />
                 </div>
 
@@ -497,7 +497,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value as BookStatus })}
-                    className="mt-1 h-10 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-sm"
                   >
                     <option value="tersedia">Tersedia</option>
                     <option value="dalam_perbaikan">Dalam Perbaikan</option>
@@ -514,9 +514,9 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                       value={form.cover_url}
                       onChange={(e) => setForm({ ...form, cover_url: e.target.value })}
                       placeholder="https://..."
-                      className="h-10 flex-1 rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 text-xs font-mono"
+                      className="h-10 flex-1 rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 px-3 text-xs font-mono"
                     />
-                    <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#90CAF9] bg-[#FFFFFF] px-3 text-xs font-medium text-[#0D47A1] hover:border-[#2196F3]">
+                    <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#BBDEFB] bg-[#FFFFFF] px-3 text-xs font-medium text-[#0D47A1] hover:border-[#0D47A1]">
                       {uploadingCover ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
@@ -539,7 +539,7 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                     rows={3}
                     value={form.sinopsis}
                     onChange={(e) => setForm({ ...form, sinopsis: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#BBDEFB] bg-[#EEF6FD]/50 p-3 text-sm"
                   />
                 </div>
 
@@ -564,11 +564,11 @@ export function AdminBooksClient({ initialBooks }: AdminBooksClientProps) {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 border-t border-[#90CAF9] pt-4">
+              <div className="flex justify-end gap-3 border-t border-[#BBDEFB] pt-4">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[42px] rounded-xl border border-[#90CAF9] px-4 text-sm font-medium text-[#425B76]"
+                  className="min-h-[42px] rounded-xl border border-[#BBDEFB] px-4 text-sm font-medium text-[#425B76]"
                 >
                   Batal
                 </button>
