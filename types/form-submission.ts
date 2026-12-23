@@ -2,7 +2,9 @@ export type SubmissionProcessingStatus =
   | 'pending'
   | 'processed'
   | 'failed'
-  | 'duplicate_ignored';
+  | 'duplicate_ignored'
+  | 'kode_tidak_valid'
+  | 'kode_kedaluwarsa';
 
 export interface FormSubmission {
   id: string;

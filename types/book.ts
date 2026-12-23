@@ -25,3 +25,18 @@ export type BookSummary = Pick<
   Book,
   'id' | 'judul' | 'slug' | 'penulis' | 'lokasi_rak' | 'stok_tersedia' | 'stok_total'
 >;
+
+export type PublicBook = Omit<Book, 'stok_perbaikan'>;
+
+export type RequestCodeStatus = 'aktif' | 'digunakan' | 'kedaluwarsa';
+
+export interface RequestCodeRecord {
+  id: string;
+  kode: string;
+  book_id: string;
+  status_penggunaan: RequestCodeStatus;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+

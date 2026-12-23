@@ -6,6 +6,8 @@ export interface PublicSettings {
   jam_mulai: string;
   jam_selesai: string;
   konfirmasi_jam_selesai: boolean;
+  zona_waktu?: string;
+  request_code_ttl_hours?: number;
   google_form_url: string;
   prefill_kode_entry: string;
   prefill_buku_entry: string;
@@ -23,6 +25,8 @@ export interface AdminSettings extends PublicSettings {
   masa_simpan_data_final: boolean;
   kebijakan_pengajuan_ganda_note: string;
   kebijakan_pengajuan_ganda_final: boolean;
+  prosedur_buku_hilang_note?: string;
+  prosedur_buku_hilang_final?: boolean;
   updated_at: string;
   updated_by: string | null;
 }

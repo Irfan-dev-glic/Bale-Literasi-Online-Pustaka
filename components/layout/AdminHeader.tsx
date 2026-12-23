@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -29,8 +30,20 @@ export function AdminHeader({ adminProfile }: { adminProfile: AdminProfile }) {
   return (
     <>
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#90CAF9] bg-[#F0F7FF]/95 px-4 backdrop-blur-md lg:hidden">
-        <Link href="/admin" className="font-serif text-base font-bold tracking-tight text-[#0B2545]">
-          Admin Bale Literasi
+        <Link
+          href="/admin"
+          className="inline-flex items-center gap-2.5 font-serif text-base font-bold tracking-tight text-[#0B2545]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#061654]">
+            <Image
+              src="/assets/aistudio/Untitled-2_576aa667.png"
+              alt="Logo Bale Literasi"
+              width={1080}
+              height={1350}
+              className="h-full w-full scale-[1.5] object-contain object-[50%_46%]"
+            />
+          </span>
+          <span>Admin Bale Literasi</span>
         </Link>
         <button
           type="button"

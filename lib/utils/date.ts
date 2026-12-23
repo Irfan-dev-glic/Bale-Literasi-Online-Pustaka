@@ -37,6 +37,98 @@ export function getWitaNow(referenceDate: Date = new Date()): WitaNow {
   };
 }
 
+export const DEFAULT_TIMEZONE = WITA_TIMEZONE;
+
+export function isValidHHMM(value: string | null | undefined): boolean {
+  if (typeof value !== 'string') return false;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value.trim());
+}
+
+export function getTimeParts(
+  referenceDate: Date = new Date(),
+  timeZone: string = DEFAULT_TIMEZONE
+): WitaNow {
+  const dateFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
+  const dateStr = dateFormatter.format(referenceDate);
+  const timeStr = timeFormatter.format(referenceDate);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const utcMidday = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const dayIndex = utcMidday.getUTCDay();
+
+  return {
+    dateStr,
+    timeStr,
+    dayIndex,
+    dayNameId: DAY_NAMES_ID[dayIndex] ?? 'Sabtu',
+  };
+}
+
+export interface OfficialDueDateResult {
+  handoverDateLocal: string;
+  dueDateLocal: string;
+  dueAtIso: string | null;
+  missingClosingTime: boolean;
+}
+
+function getTimezoneOffsetMinutes(utcDate: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    timeZoneName: 'shortOffset',
+  }).formatToParts(utcDate);
+  const tzName = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const match = tzName.match(/^GMT([+-])(\d{1,2})(?::(\d{2}))?$/);
+  if (!match) return 0;
+  const sign = match[1] === '-' ? -1 : 1;
+  const hours = Number(match[2] ?? '0');
+  const mins = Number(match[3] ?? '0');
+  return sign * (hours * 60 + mins);
+}
+
+export function calculateOfficialDueDate(
+  handoverDate: Date,
+  closingTimeHHMM: string | null | undefined,
+  timeZone: string = DEFAULT_TIMEZONE,
+  loanDays: number = 7
+): OfficialDueDateResult {
+  const handoverParts = getTimeParts(handoverDate, timeZone);
+  const dueDateLocal = addCalendarDays(handoverParts.dateStr, loanDays);
+  const hasClosingTime = isValidHHMM(closingTimeHHMM);
+
+  if (!hasClosingTime) {
+    return {
+      handoverDateLocal: handoverParts.dateStr,
+      dueDateLocal,
+      dueAtIso: null,
+      missingClosingTime: true,
+    };
+  }
+
+  const [y, m, d] = dueDateLocal.split('-').map(Number);
+  const [hh, mm] = closingTimeHHMM!.trim().split(':').map(Number);
+  const naiveUtc = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
+  const offsetMinutes = getTimezoneOffsetMinutes(naiveUtc, timeZone);
+  const dueUtc = new Date(naiveUtc.getTime() - offsetMinutes * 60_000);
+
+  return {
+    handoverDateLocal: handoverParts.dateStr,
+    dueDateLocal,
+    dueAtIso: dueUtc.toISOString(),
+    missingClosingTime: false,
+  };
+}
+
 export function diffCalendarDays(targetDateStr: string, fromDateStr: string): number {
   const [ty, tm, td] = targetDateStr.split('-').map(Number);
   const [fy, fm, fd] = fromDateStr.split('-').map(Number);
