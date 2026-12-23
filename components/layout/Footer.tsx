@@ -58,14 +58,6 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             <p className="mt-2.5 text-xs leading-relaxed text-[#425B76]">
               {settings.privasi_ringkas}
             </p>
-            <p className="mt-3">
-              <Link
-                href="/admin/login"
-                className="inline-flex rounded-full border border-[#90CAF9] bg-[#FFFFFF] px-4 py-1.5 text-xs font-semibold text-[#0D47A1] transition-colors hover:border-[#0D47A1] hover:bg-[#EEF6FD]"
-              >
-                Masuk Admin →
-              </Link>
-            </p>
           </div>
         </div>
 

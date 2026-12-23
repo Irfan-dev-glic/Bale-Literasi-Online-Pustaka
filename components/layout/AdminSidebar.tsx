@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { AdminProfile } from '@/types/admin';
+import { startRouteProgress } from './RouteProgressBar';
 
 export const ADMIN_NAV_ITEMS = [
   { href: '/admin', label: 'Ringkasan', icon: LayoutDashboard },
@@ -33,6 +34,7 @@ export function AdminSidebar({ adminProfile }: { adminProfile: AdminProfile }) {
     try {
       const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
+      startRouteProgress();
       router.push('/admin/login');
       router.refresh();
     } catch {

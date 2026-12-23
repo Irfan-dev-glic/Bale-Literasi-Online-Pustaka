@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, Upload, Wrench } from 'lucide-react';
 import type { Book, BookStatus } from '@/types/book';
+import { startRouteProgress } from '@/components/layout/RouteProgressBar';
 
 interface AdminBookFormClientProps {
   initialBook?: Book | null;
@@ -103,6 +104,7 @@ export function AdminBookFormClient({ initialBook }: AdminBookFormClientProps) {
         return;
       }
 
+      startRouteProgress();
       router.push('/admin/buku');
       router.refresh();
     } catch {

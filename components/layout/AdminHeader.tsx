@@ -7,6 +7,7 @@ import { Menu, X } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { AdminProfile } from '@/types/admin';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
+import { startRouteProgress } from './RouteProgressBar';
 
 export function AdminHeader({ adminProfile }: { adminProfile: AdminProfile }) {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ export function AdminHeader({ adminProfile }: { adminProfile: AdminProfile }) {
     try {
       const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
+      startRouteProgress();
       router.push('/admin/login');
       router.refresh();
     } catch {
