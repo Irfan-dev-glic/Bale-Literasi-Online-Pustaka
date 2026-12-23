@@ -1,4 +1,4 @@
-# Lapak Baca — Bale Literasi (Backend & Integrasi)
+# Lapak Baca — Bale Literasi
 
 Backend dan kerangka aplikasi web untuk sistem peminjaman buku komunitas **Bale Literasi** — program **Lapak Baca**.
 
