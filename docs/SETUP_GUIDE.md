@@ -29,14 +29,16 @@ values
 5. Catat dari **Project Settings → API**:
    - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
    - `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY` *(khusus server, jangan pernah diberi prefix `NEXT_PUBLIC_`)*
+   - Secret Key (`sb_secret_…`) atau `service_role` legacy yang masih valid → `SUPABASE_SERVICE_ROLE_KEY` *(khusus server, jangan beri prefix `NEXT_PUBLIC_`)*.
+
+   **Jika kunci pernah terunggah ke Git:** buat pengganti, perbarui `.env.local` dan environment deployment, lalu nonaktifkan kunci lama di Supabase. Untuk kunci JWT legacy, ikuti prosedur Supabase untuk menonaktifkan kunci legacy atau merotasi JWT secret; koordinasikan dampaknya terhadap kunci `anon` legacy dan sesi. Beralih ke kunci baru saja tidak otomatis menonaktifkan kunci lama.
 
 ---
 
 ## 2. Setup Google Form, Sheet, dan Apps Script
 
 1. Buat Google Form di akun resmi komunitas Bale Literasi dan aktifkan **2FA** pada akun Google tersebut; batasi akses Sheet hanya ke pengurus berwenang.
-2. Tambahkan pertanyaan berikut pada Google Form (persis dengan pemetaan di `apps-script/Code.gs`):
+2. Tambahkan pertanyaan berikut pada Google Form (persis dengan pemetaan di `form-submit.gs`):
    - `Kode Pengajuan` *(Jawaban singkat, Wajib)*
    - `Judul Buku` *(Jawaban singkat, Wajib)*
    - `Nama Lengkap` *(Jawaban singkat, Wajib)*
@@ -46,7 +48,7 @@ values
 3. Cantumkan pemberitahuan privasi di deskripsi Google Form bahwa data hanya digunakan untuk verifikasi dan peminjaman buku Bale Literasi, serta cantumkan masa simpan data setelah disepakati.
 4. *(Opsional untuk prefill)*: Di Google Form pilih **Dapatkan link yang sudah diisi sebelumnya** untuk mengambil ID `entry.xxxxxxxxx` bagi `Kode Pengajuan` dan `Judul Buku`, lalu masukkan ke halaman `/admin/pengaturan`.
 5. Hubungkan Google Form ke Google Sheet respons.
-6. Di editor Google Form (menu **⋮ → Script editor**), salin seluruh isi berkas `apps-script/Code.gs`.
+6. Di editor Google Form (menu **⋮ → Script editor**), salin isi [`integrations/google-apps-script/form-submit.gs`](../integrations/google-apps-script/form-submit.gs).
 7. Buka **Project Settings → Script Properties**, tambahkan:
    - `WEBHOOK_URL` = `https://domain-vercel-anda.vercel.app/api/webhook/form`
    - `WEBHOOK_SECRET` = string acak panjang yang sama persis dengan `WEBHOOK_SECRET` di server Next.js.
@@ -54,14 +56,14 @@ values
    - Choose function: `onFormSubmit`
    - Event source: `From form`
    - Event type: `On form submit`
-9. Masukkan URL Google Form dan URL Google Sheet di halaman `/admin/pengaturan`.
+9. Masukkan URL Google Form di halaman `/admin/pengaturan`. Simpan Google Sheet respons dengan akses terbatas.
+10. Kirim satu respons dummy yang memakai kode pengajuan uji. Periksa bahwa respons diproses dan pengajuan muncul di panel admin.
 
 ---
 
 ## 3. Setup Environment Variables & Deploy ke Vercel
 
 1. Salin `.env.example` menjadi `.env.local` untuk pengembangan lokal, dan isi semua variabel berikut di **Vercel → Project Settings → Environment Variables**:
-   - `APP_URL`
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -83,7 +85,7 @@ values
 
 ## 5. Asumsi & Bagian yang Belum Dapat Diverifikasi
 
-- **Belum terhubung ke instance Supabase & Google Workspace langsung:** Migrasi SQL (`0001`–`0003`), fungsi RPC PostgreSQL, Storage upload, autentikasi 3 akun admin, dan pengiriman webhook dari Google Apps Script belum dijalankan terhadap proyek Supabase/Google Form live sehingga perlu diuji langsung pada tahap setup sebelum peluncuran.
+- **Verifikasi sebelum peluncuran:** Health check hanya membuktikan koneksi baca publik. Uji login admin, unggah sampul lewat Storage, dan kirim respons dummy lewat trigger Google Forms pada lingkungan uji sebelum menerima data peminjam.
 - **Rate limiter in-memory:** `lib/rate-limit.ts` memakai memori per proses server; pada fungsi serverless Vercel yang berskala paralel, disarankan menambah rate limiting di tingkat Vercel WAF atau Redis/Upstash jika diperlukan.
 - **Penandaan terlambat:** Tidak ada background cron yang berjalan diam-diam; penandaan status `terlambat` dilakukan melalui tombol **Periksa & Tandai Terlambat** di dasbor `/admin` serta evaluasi real-time berbasis zona waktu `Asia/Makassar` (WITA) dan `settings.jam_selesai`.
 - **Keputusan kebijakan yang masih terbuka:** Batas waktu pembatalan reservasi, penanganan tanggal jatuh tempo saat kegiatan libur, lama masa simpan data pribadi, dan kebijakan pengajuan ganda disengaja dibiarkan sebagai placeholder konfigurasi dengan status `TODO` sampai Bale Literasi menyepakatinya.

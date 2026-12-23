@@ -32,8 +32,7 @@ function onFormSubmit(e) {
   try {
     var response = UrlFetchApp.fetch(webhookUrl, options);
     var code = response.getResponseCode();
-    var body = response.getContentText();
-    Logger.log('Webhook status: ' + code + ' | body: ' + body);
+    Logger.log('Webhook status: ' + code);
   } catch (err) {
     Logger.log('Webhook gagal dikirim: ' + err);
   }

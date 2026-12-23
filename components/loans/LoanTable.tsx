@@ -141,8 +141,10 @@ export function LoanTable({
             <span>Lihat Respons Form</span>
           </Link>
 
+          {/* Use a native download; this endpoint returns a CSV attachment. */}
           <a
             href="/api/admin/loans/export"
+            download
             className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#BBDEFB] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#0D47A1] hover:border-[#0D47A1]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />

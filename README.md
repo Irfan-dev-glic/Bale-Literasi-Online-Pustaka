@@ -28,14 +28,14 @@ Versi berikut diambil langsung dari `package.json` saat ini:
 
 | Paket | Versi | Peran |
 | :--- | :--- | :--- |
-| `next` | `^15.4.9` | Framework App Router & HTTP API Routes |
+| `next` | `^16.5.3` | Framework App Router & HTTP API Routes |
 | `react` / `react-dom` | `^19.2.1` | Runtime komponen React |
 | `typescript` | `5.9.3` | Pengetikan statis |
 | `@supabase/supabase-js` | `^2.121.0` | Client PostgreSQL, Auth, Storage, & RPC |
 | `@supabase/ssr` | `^0.12.7` | Manajemen sesi cookie SSR Supabase Auth |
 | `zod` | `^4.6.7` | Validasi input server-side |
-| `tailwindcss` | `4.1.11` | Styling utilitas untuk antarmuka uji |
-| `eslint` / `eslint-config-next` | `9.39.1` / `16.0.8` | Pemeriksaan kualitas kode |
+| `tailwindcss` | `4.3.5` | Styling utilitas untuk antarmuka uji |
+| `eslint` / `eslint-config-next` | `9.39.1` / `16.5.3` | Pemeriksaan kualitas kode |
 
 **Target Biaya Operasional Awal:**
 Target awal adalah **Rp0** dengan memanfaatkan paket gratis (Supabase, Vercel, Google Form/Sheet/Apps Script). Namun, **tidak ada jaminan biaya akan selalu Rp0** — kuota, batas penyimpanan, *inactivity pause*, kebijakan transfer data, dan ketentuan layanan masing-masing penyedia perlu diperiksa kembali sebelum implementasi operasional.
@@ -152,9 +152,9 @@ Kelimanya dicatat sebagai kolom placeholder (`TODO` + bendera `_final = false`) 
 
 ## Setup Lokal Awal
 
-1. **Pasang dependensi:**
+1. **Pasang dependensi dengan Node.js 22 (minimal 22.15) dan npm.** Gunakan `package-lock.json` sebagai acuan untuk instalasi lokal, CI, dan Docker:
    ```bash
-   npm install
+   npm ci
    ```
 2. **Salin konfigurasi lingkungan:**
    ```bash
@@ -173,7 +173,24 @@ Kelimanya dicatat sebagai kolom placeholder (`TODO` + bendera `_final = false`) 
    npm run dev
    ```
 
-*(Catatan konfigurasi: proyek ini mempertahankan `next.config.ts` bawaan Next.js 15 TypeScript dan tidak menambahkan `next.config.mjs` ganda agar tidak menimbulkan konflik konfigurasi.)*
+### Docker lokal
+
+```bash
+docker compose --env-file .env.local up --build -d
+```
+
+Buka `http://localhost:3001`. Set `DOCKER_PORT` di `.env.local` untuk mengganti port Docker; Next.js dev tetap di `3000`. Dua variabel `NEXT_PUBLIC_SUPABASE_*` diperlukan saat build dan runtime. `SUPABASE_SERVICE_ROLE_KEY` dan `WEBHOOK_SECRET` hanya diberikan saat runtime. Build ulang jika nilai publik berubah.
+
+### Pemeriksaan sebelum commit
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Gunakan `npm run clean` hanya setelah menghentikan server pengembangan.
 
 ---
 
@@ -189,5 +206,5 @@ Kelimanya dicatat sebagai kolom placeholder (`TODO` + bendera `_final = false`) 
 
 - **Sudah terhubung & diverifikasi live:** Proyek Supabase `xyjmhfsosmurcfawnpcq` terhubung ke `.env.local` (publishable key), dan tabel `todos` (`20261223163848_create_test_todos.sql`) terbaca melalui `/api/health/todos`.
 - **Sudah diperiksa secara lokal:** Kompilasi TypeScript/Next.js (`next build` & `tsc`), pemeriksaan `eslint`, serta seluruh pengujian unit logika murni (`tests/`).
-- **Belum dijalankan di Supabase live:** Migrasi SQL `20261224000001`–`20261224000004` **belum** dijalankan pada instance Supabase live (menunggu eksekusi oleh pemilik proyek karena secret key & token CLI Supabase tidak tersedia di environment ini), dan pengisian `SUPABASE_SERVICE_ROLE_KEY` serta `WEBHOOK_SECRET` di `.env.local` masih perlu dilengkapi oleh pengguna.
+- **Verifikasi Supabase live:** Pemeriksaan baca untuk `todos`, `books`, dan `get_public_settings` bukan bukti bahwa seluruh migrasi telah diterapkan. Periksa riwayat migrasi dan ikuti [panduan setup](docs/SETUP_GUIDE.md) sebelum menerapkan migrasi yang belum ada. Jangan jalankan ulang migrasi yang sudah diterapkan.
 - **Pengujian yang masih memerlukan verifikasi manual/live setelah migrasi:** Konkurensi dua admin pada stok terakhir dan nomor HP yang sama di PostgreSQL nyata, deduplikasi webhook dari trigger Google Form asli (`integrations/google-apps-script/form-submit.gs`), login admin, serta ekspor/impor CSV pada akun komunitas.
