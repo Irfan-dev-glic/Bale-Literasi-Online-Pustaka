@@ -23,3 +23,12 @@ export function normalizeIndonesianPhone(raw: string): string {
 
   return cleaned;
 }
+
+export function isSameNormalizedPhone(a: string, b: string): boolean {
+  try {
+    return normalizeIndonesianPhone(a) === normalizeIndonesianPhone(b);
+  } catch {
+    return false;
+  }
+}
+

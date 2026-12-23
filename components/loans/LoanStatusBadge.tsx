@@ -8,6 +8,7 @@ export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = {
   dikembalikan: 'Dikembalikan',
   ditolak: 'Ditolak',
   dibatalkan: 'Dibatalkan',
+  hilang: 'Hilang',
 };
 
 export const LOAN_STATUS_CLASSES: Record<LoanStatus, string> = {
@@ -18,6 +19,7 @@ export const LOAN_STATUS_CLASSES: Record<LoanStatus, string> = {
   dikembalikan: 'text-[#2D6A4F]',
   ditolak: 'text-[#425B76]',
   dibatalkan: 'text-[#425B76]',
+  hilang: 'text-[#B4443A]',
 };
 
 export function LoanStatusBadge({ status }: { status: LoanStatus }) {

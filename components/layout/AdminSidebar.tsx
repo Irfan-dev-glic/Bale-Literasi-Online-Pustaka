@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -47,9 +48,18 @@ export function AdminSidebar({ adminProfile }: { adminProfile: AdminProfile }) {
       <div className="flex h-16 items-center border-b border-[#90CAF9] px-5">
         <Link
           href="/admin"
-          className="font-serif text-base font-bold tracking-tight text-[#0B2545] hover:text-[#0D47A1]"
+          className="inline-flex items-center gap-2.5 font-serif text-base font-bold tracking-tight text-[#0B2545] hover:text-[#0D47A1]"
         >
-          Admin Bale Literasi
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#061654]">
+            <Image
+              src="/assets/aistudio/Untitled-2_576aa667.png"
+              alt="Logo Bale Literasi"
+              width={1080}
+              height={1350}
+              className="h-full w-full scale-[1.5] object-contain object-[50%_46%]"
+            />
+          </span>
+          <span>Admin Bale Literasi</span>
         </Link>
       </div>
 

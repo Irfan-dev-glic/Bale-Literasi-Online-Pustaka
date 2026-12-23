@@ -1,9 +1,10 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BookOpen, Menu, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -23,8 +24,14 @@ export function Navbar() {
           href="/"
           className="inline-flex items-center gap-2.5 text-[#0B2545] whitespace-nowrap shrink-0"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0D47A1] text-[#FFFFFF]">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#061654]">
+            <Image
+              src="/assets/aistudio/Untitled-2_576aa667.png"
+              alt="Logo Bale Literasi"
+              width={1080}
+              height={1350}
+              className="h-full w-full scale-[1.5] object-contain object-[50%_46%]"
+            />
           </span>
           <span className="flex flex-col leading-none">
             <span className="font-serif text-[17px] font-bold tracking-tight text-[#0D47A1]">

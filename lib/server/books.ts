@@ -3,6 +3,7 @@ import {
   createSupabaseServiceClient,
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
+import { mapDbBookToBook } from '@/lib/supabase/schema-adapter';
 import { SAMPLE_BOOKS } from '@/lib/server/sample-data';
 import type { Book } from '@/types/book';
 
@@ -61,15 +62,15 @@ export async function getPublicBooks(options?: {
     const { data, error } = await supabase
       .from('books')
       .select('*')
-      .neq('status', 'nonaktif')
-      .order('is_featured', { ascending: false })
-      .order('judul', { ascending: true });
+      .eq('status', 'aktif')
+      .order('title', { ascending: true });
 
     if (error || !data) {
       return { data: filterBooks(SAMPLE_BOOKS), isDemoFallback: true };
     }
 
-    return { data: filterBooks(data as Book[]), isDemoFallback: false };
+    const mapped = (data as Record<string, unknown>[]).map(mapDbBookToBook);
+    return { data: filterBooks(mapped), isDemoFallback: false };
   } catch {
     return { data: filterBooks(SAMPLE_BOOKS), isDemoFallback: true };
   }
@@ -89,14 +90,17 @@ export async function getPublicBookBySlug(
       .from('books')
       .select('*')
       .eq('slug', slug)
-      .neq('status', 'nonaktif')
+      .eq('status', 'aktif')
       .maybeSingle();
 
     if (error) {
       return { data: null, isDemoFallback: false };
     }
 
-    return { data: (data as Book) ?? null, isDemoFallback: false };
+    return {
+      data: data ? mapDbBookToBook(data as Record<string, unknown>) : null,
+      isDemoFallback: false,
+    };
   } catch {
     return { data: null, isDemoFallback: false };
   }
@@ -109,7 +113,7 @@ export async function getAdminBooks(): Promise<Book[]> {
     .select('*')
     .order('updated_at', { ascending: false });
 
-  return (data ?? []) as Book[];
+  return ((data ?? []) as Record<string, unknown>[]).map(mapDbBookToBook);
 }
 
 export async function getAdminBookById(id: string): Promise<Book | null> {
@@ -121,5 +125,5 @@ export async function getAdminBookById(id: string): Promise<Book | null> {
     .maybeSingle();
 
   if (error || !data) return null;
-  return data as Book;
+  return mapDbBookToBook(data as Record<string, unknown>);
 }
