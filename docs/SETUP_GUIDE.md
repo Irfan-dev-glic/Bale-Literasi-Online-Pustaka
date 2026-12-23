@@ -7,19 +7,23 @@ Dokumen ini menjelaskan langkah penyiapan **Supabase**, **Google Form & Apps Scr
 ## 1. Setup Supabase (PostgreSQL, Auth, Storage)
 
 1. Buat proyek baru di [Supabase](https://supabase.com) (pilih region terdekat, misalnya Singapore `ap-southeast-1`).
-2. Buka **SQL Editor** dan jalankan ketiga berkas migrasi berikut secara berurutan:
-   - `supabase/migrations/0001_initial_schema.sql` (tabel `admin_profiles`, `books`, `settings`, `borrow_codes`, `form_submissions`, `loans`, `loan_events`, `activity_logs`, constraint stok, index, RLS, dan bucket `book-covers`)
-   - `supabase/migrations/0002_rpc_transactions.sql` (fungsi transaksi atomik dengan `SELECT ... FOR UPDATE` untuk persetujuan, penolakan, pembatalan, serah-terima, pengembalian, pemeriksaan buku, dan penandaan terlambat)
-   - `supabase/migrations/0003_seed_sample_data.sql` *(opsional)* untuk mengisi 8 data buku contoh awal.
+2. Buka **SQL Editor** dan jalankan migrasi aktif berikut secara berurutan:
+   - `supabase/migrations/20261223163848_create_test_todos.sql` untuk uji koneksi (lewati jika sudah dijalankan).
+   - `supabase/migrations/20261224000001_core_schema.sql`
+   - `supabase/migrations/20261224000002_constraints_indexes.sql`
+   - `supabase/migrations/20261224000003_rls_and_seed.sql` (termasuk data buku contoh).
+   - `supabase/migrations/20261224000004_rpc_and_storage.sql`
+
+   Jangan jalankan skrip dari `supabase/legacy/` pada skema aktif. Jika database sudah menggunakan skema lama, buat cadangan dan siapkan migrasi data sebelum melanjutkan.
 3. Buat **3 akun admin** di **Authentication → Users → Add User** (email & password masing-masing untuk ketiga pengurus).
 4. Salin `User UID` masing-masing lalu daftarkan ke tabel `admin_profiles` via SQL Editor:
 
 ```sql
-insert into public.admin_profiles (auth_user_id, nama, email, peran, is_active)
+insert into public.admin_profiles (id, full_name, is_active)
 values
-  ('UUID_ADMIN_1', 'Nama Admin 1', 'admin1@contoh.org', 'koordinator', true),
-  ('UUID_ADMIN_2', 'Nama Admin 2', 'admin2@contoh.org', 'admin', true),
-  ('UUID_ADMIN_3', 'Nama Admin 3', 'admin3@contoh.org', 'admin', true);
+  ('UUID_ADMIN_1', 'Nama Admin 1', true),
+  ('UUID_ADMIN_2', 'Nama Admin 2', true),
+  ('UUID_ADMIN_3', 'Nama Admin 3', true);
 ```
 
 5. Catat dari **Project Settings → API**:

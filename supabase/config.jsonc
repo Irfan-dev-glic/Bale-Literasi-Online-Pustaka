@@ -75,11 +75,9 @@
     },
 
     "seed": {
-      // If enabled, seeds the database after migrations during a db reset.
-      "enabled": true,
-      // Specifies an ordered list of seed files to load during db reset.
-      // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      // Data contoh sudah dibuat oleh migrasi 20261224000003_rls_and_seed.sql.
+      "enabled": false,
+      "sql_paths": []
     },
 
     "network_restrictions": {

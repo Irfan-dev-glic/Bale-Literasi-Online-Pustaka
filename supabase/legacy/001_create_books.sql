@@ -1,5 +1,5 @@
--- Migration 001: Struktur data buku Lapak Baca — Bale Literasi
--- Jalankan berurutan dari 001 sampai 005 di Supabase SQL Editor atau Supabase CLI (`supabase db push`)
+-- Arsip migrasi 001: Struktur data buku Lapak Baca — Bale Literasi
+-- Jangan jalankan pada skema aktif. Migrasi aktif ada di ../migrations/.
 
 create extension if not exists "pgcrypto";
 
