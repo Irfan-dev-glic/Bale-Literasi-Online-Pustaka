@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuthenticatedAdmin } from '@/lib/auth';
-import { createSupabaseServiceClient } from '@/lib/supabase/admin';
+import { getAuthenticatedAdmin } from '@/lib/server/auth';
+import { createSupabaseServiceClient } from '@/lib/supabase/server';
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',

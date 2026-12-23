@@ -1,38 +1,15 @@
 import Link from 'next/link';
 import { AlertTriangle, ArrowLeft, ShieldCheck } from 'lucide-react';
-import {
-  getBorrowCodeDetails,
-  getPublicBookBySlug,
-  getPublicSettings,
-} from '@/lib/data/public';
-import { PublicHeader } from '@/components/public/PublicHeader';
-import { PublicFooter } from '@/components/public/PublicFooter';
-import { BookCoverVisual } from '@/components/public/BookCoverVisual';
-import { CopyCodePanel } from '@/components/public/CopyCodePanel';
+import { getPublicBookBySlug } from '@/lib/server/books';
+import { getPublicSettings } from '@/lib/server/settings';
+import { getBorrowCodeDetails } from '@/lib/server/request-codes';
+import { buildPrefilledGoogleFormUrl } from '@/lib/utils/format';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { BookCoverVisual } from '@/components/books/BookCoverVisual';
+import { CopyCodePanel } from '@/components/books/CopyCodePanel';
 
 export const dynamic = 'force-dynamic';
-
-function buildPrefilledGoogleFormUrl(
-  baseUrl: string,
-  kode: string,
-  bookTitle: string,
-  kodeEntry: string,
-  bukuEntry: string
-): string {
-  if (!baseUrl) return '';
-  try {
-    const url = new URL(baseUrl);
-    if (kodeEntry) {
-      url.searchParams.set(kodeEntry, kode);
-    }
-    if (bukuEntry && bookTitle) {
-      url.searchParams.set(bukuEntry, bookTitle);
-    }
-    return url.toString();
-  } catch {
-    return baseUrl;
-  }
-}
 
 export default async function BorrowRequestPage({
   params,
@@ -65,7 +42,7 @@ export default async function BorrowRequestPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
-      <PublicHeader />
+      <Navbar />
 
       <main className="mx-auto w-full max-w-[820px] flex-1 px-0 sm:px-4 sm:py-5 lg:px-6">
         <div className="overflow-hidden border-y border-[#90CAF9] bg-[#FFFFFF] sm:rounded-[16px] sm:border">
@@ -171,7 +148,7 @@ export default async function BorrowRequestPage({
         </div>
       </main>
 
-      <PublicFooter settings={settings} />
+      <Footer settings={settings} />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuthenticatedAdmin } from '@/lib/auth';
-import { createSupabaseServiceClient } from '@/lib/supabase/admin';
-import { bookPayloadSchema, generateSlug } from '@/lib/validation';
+import { getAuthenticatedAdmin } from '@/lib/server/auth';
+import { createSupabaseServiceClient } from '@/lib/supabase/server';
+import { bookPayloadSchema } from '@/lib/validation/book';
+import { generateSlug } from '@/lib/utils/format';
 
 export async function GET() {
   const admin = await getAuthenticatedAdmin();
