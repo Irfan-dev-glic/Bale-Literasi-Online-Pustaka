@@ -1,150 +1,193 @@
-# Lapak Baca — Bale Literasi
+# Lapak Baca — Bale Literasi (Backend & Integrasi)
 
-Aplikasi web katalog dan manajemen peminjaman buku komunitas **Bale Literasi** yang berlokasi di **Panggung Penghormatan, Desa Anjani, Kecamatan Suralaga, Kabupaten Lombok Timur, NTB 83652**.
+Backend dan kerangka aplikasi web untuk sistem peminjaman buku komunitas **Bale Literasi** — program **Lapak Baca**.
 
-MVP ini memfasilitasi alur peminjaman tanpa akun peminjam: **katalog buku → kode pengajuan sementara → Google Form → verifikasi admin → reservasi stok → serah-terima → pengembalian**, dengan pengambilan dan pengembalian buku dilakukan secara langsung saat kegiatan akhir pekan berlangsung (Sabtu–Minggu, zona waktu `Asia/Makassar` / WITA).
+- **Lokasi kegiatan:** Panggung Penghormatan, Desa Anjani, Kecamatan Suralaga, Kabupaten Lombok Timur, Provinsi Nusa Tenggara Barat, Indonesia, Kode pos 83652
+- **Jadwal normal:** Sabtu dan Minggu, sekitar pukul 16.00–18.00 WITA *(disimpan di tabel `settings`, tidak ditanam permanen di kode)*
+- **Zona waktu sistem:** `Asia/Makassar` (WITA)
 
----
-
-## Ringkasan Aturan Operasional
-
-- **Jadwal Kegiatan:** Sabtu–Minggu sekitar pukul `16.00–18.00` WITA *(jam selesai dapat dikonfigurasi oleh admin melalui `/admin/pengaturan`)*.
-- **Batas Peminjaman:** Maksimal **1 buku aktif** per peminjam berdasarkan nomor HP yang telah dinormalisasi (`08...` → `+628...`), ditegakkan di tingkat basis data menggunakan *partial unique index* dan penguncian baris transaksi (`SELECT ... FOR UPDATE`).
-- **Durasi Pinjam:** Maksimal **7 hari kalender** sejak tanggal serah-terima, sehingga tanggal jatuh tempo jatuh pada hari yang sama di minggu berikutnya saat kegiatan berlangsung.
-- **Akurasi Stok:**
-  - Pembuatan kode pengajuan sementara (`/pinjam/[kode]`) dan masuknya webhook Google Form **tidak mengurangi stok** dan **bukan bukti reservasi**.
-  - `stok_tersedia` dikurangi **1 kali** saat admin menyetujui pengajuan (`menunggu_verifikasi` → `disetujui`), dan **tidak** dikurangi lagi saat serah-terima (`disetujui` → `dipinjam`).
-  - Saat pengembalian, admin mencatat kondisi buku (`baik`, `perlu_pemeriksaan`, atau `hilang`) dan stok disesuaikan secara atomik.
-- **Privasi Peminjam:** Data pribadi peminjam (nama, nomor HP, alamat) tidak pernah ditampilkan di halaman publik dan hanya dapat diakses oleh tiga akun admin terautentikasi.
+> **Metode Pengembangan:** SDLC Prototype (*evolutionary prototype*). Sistem dibangun bertahap agar tiap tahap dapat diuji dan dievaluasi bersama pengelola menggunakan data contoh terlebih dahulu sebelum memakai data peminjam nyata.
+> **Catatan UI:** Antarmuka yang sudah tersedia saat ini dapat digunakan sebagai sarana uji/pratinjau sementara dan belum merupakan desain final operasional backend.
 
 ---
 
-## Fitur Utama
+## Status Tahapan Pengerjaan
 
-### Halaman Publik
-- **`/` (Beranda):** Ringkasan operasional lapak (lokasi, jadwal, aturan pinjam), indikator jumlah koleksi dan eksemplar tersedia, buku pilihan pekan ini, alur peminjaman bernomor, serta komitmen privasi.
-- **`/katalog` (Katalog Buku):** Pencarian judul/penulis/kategori/ISBN serta filter kategori dan ketersediaan (`Semua Buku`, `Tersedia`, `Stok Habis`, `Dalam Perbaikan`).
-- **`/buku/[slug]` (Detail Buku):** Informasi lengkap buku, sinopsis, ISBN, lokasi rak, status ketersediaan stok, serta tombol **Ajukan Peminjaman**.
-- **`/pinjam/[kode]` (Pengajuan & Google Form):** Menampilkan kode pengajuan sementara (beserta tombol salin), peringatan bahwa kode bukan bukti persetujuan/reservasi, serta tautan ke Google Form (mendukung *prefill* kode & judul buku).
-
-### Dasbor Admin (`/admin/*`, diproteksi *server-side*)
-- **`/admin/login`:** Halaman masuk khusus pengurus menggunakan Supabase Auth yang diverifikasi terhadap tabel `admin_profiles`.
-- **`/admin` (Ringkasan):** Statistik pengajuan dan pinjaman aktif, daftar pengingat jatuh tempo **H-3, H-2, H-1, H, dan Terlambat** berbasis WITA, peringatan pengaturan/kebijakan yang belum final, peringatan respons Google Form yang gagal diproses, serta tombol **Periksa & Tandai Terlambat**.
-- **`/admin/peminjaman`:** Verifikasi pengajuan (`Setujui` / `Tolak`), serah-terima buku, pembatalan reservasi, pencatatan pengembalian beserta kondisi buku (`baik` / `perlu_pemeriksaan` / `hilang`), tab log respons Google Form, **import manual** JSON/CSV sebagai *fallback* webhook, dan **ekspor CSV** untuk cadangan data.
-- **`/admin/buku`:** Tambah, ubah, arsipkan/nonaktifkan buku, unggah sampul ke Supabase Storage (`book-covers`), serta selesaikan pemeriksaan buku (`perlu_pemeriksaan` → layak pinjam atau rusak/hilang).
-- **`/admin/pengaturan`:** Pengaturan jadwal kegiatan, konfirmasi jam selesai kegiatan, URL Google Form & Google Sheet, ID *entry prefill*, serta catatan untuk 4 kebijakan operasional yang masih berstatus `TODO`.
+- **[Selesai] Koneksi Dasar Supabase Live:** Terhubung ke proyek `xyjmhfsosmurcfawnpcq` dengan tabel uji `todos` (`supabase/migrations/20261223163848_create_test_todos.sql`) dan endpoint `/api/health/todos` aktif (HTTP 200).
+- **[Selesai] Struktur Modular, Adapter & Migrasi 1–4:** Migrasi SQL selaras (`20261224000001`–`20261224000004`), `lib/supabase/schema-adapter.ts`, modul tipe (`types/`), utilitas (`lib/utils/`), validasi Zod (`lib/validation/`), layanan server (`lib/server/`), dan `.env.example`.
+- **[Selesai] Endpoint Backend & Halaman Admin:** `/api/books`, `/api/books/[slug]`, `/api/request-codes`, `/api/webhook/google-form`, `/api/admin/dashboard`, `/api/admin/form-submissions`, `/api/admin/form-submissions/[id]/reprocess`, serta rute/halaman admin buku, peminjaman, dan pengaturan.
+- **[Selesai] Integrasi Google Apps Script:** `integrations/google-apps-script/form-submit.gs` memakai `LockService`, `FormResponse.getId()`, dan `PropertiesService`.
+- **[Selesai] Pengujian Unit Lokal & Build:** Pengujian otomatis normalisasi nomor HP, jatuh tempo & keterlambatan WITA, transisi stok/pengembalian/hilang, serta validasi payload Google Form di folder `tests/`, bersama pemeriksaan `tsc`, `next build`, dan `eslint`.
+- **[Menunggu Live Setup] Eksekusi Migrasi 1–4 & Secret Key:** Menjalankan `20261224000001`–`20261224000004` di Supabase SQL Editor (atau CLI yang sudah login), mengisi `SUPABASE_SERVICE_ROLE_KEY` & `WEBHOOK_SECRET` di `.env.local`, dan uji end-to-end Google Form / Vercel.
 
 ---
 
-## Teknologi yang Digunakan
+## Versi Paket Utama & Catatan Biaya
 
-- **Framework:** Next.js 15 (App Router) & React 19
-- **Bahasa:** TypeScript
-- **Styling & Animasi:** Tailwind CSS v4, `motion/react`, `lucide-react`
-- **Tipografi:** `Plus Jakarta Sans`, `Fraunces`, dan `JetBrains Mono`
-- **Backend & Basis Data:** Supabase (PostgreSQL, Supabase Auth, Supabase Storage)
-- **Validasi:** Zod
-- **Integrasi Form:** Google Form + Google Apps Script (`apps-script/Code.gs`) → `/api/webhook/form`
-- **Target Hosting:** Vercel
+Versi berikut diambil langsung dari `package.json` saat ini:
+
+| Paket | Versi | Peran |
+| :--- | :--- | :--- |
+| `next` | `^15.4.9` | Framework App Router & HTTP API Routes |
+| `react` / `react-dom` | `^19.2.1` | Runtime komponen React |
+| `typescript` | `5.9.3` | Pengetikan statis |
+| `@supabase/supabase-js` | `^2.121.0` | Client PostgreSQL, Auth, Storage, & RPC |
+| `@supabase/ssr` | `^0.12.7` | Manajemen sesi cookie SSR Supabase Auth |
+| `zod` | `^4.6.7` | Validasi input server-side |
+| `tailwindcss` | `4.1.11` | Styling utilitas untuk antarmuka uji |
+| `eslint` / `eslint-config-next` | `9.39.1` / `16.0.8` | Pemeriksaan kualitas kode |
+
+**Target Biaya Operasional Awal:**
+Target awal adalah **Rp0** dengan memanfaatkan paket gratis (Supabase, Vercel, Google Form/Sheet/Apps Script). Namun, **tidak ada jaminan biaya akan selalu Rp0** — kuota, batas penyimpanan, *inactivity pause*, kebijakan transfer data, dan ketentuan layanan masing-masing penyedia perlu diperiksa kembali sebelum implementasi operasional.
 
 ---
 
-## Struktur Proyek
+## Struktur Folder Final (Evolusioner)
+
+Struktur acuan backend diselaraskan secara bertahap dengan struktur aplikasi yang sudah ada agar halaman publik dan dasbor yang telah berjalan tetap berfungsi:
 
 ```text
+lapak-baca/
 ├── app/
-│   ├── page.tsx                        # Halaman beranda publik
-│   ├── katalog/page.tsx                # Halaman katalog buku
-│   ├── buku/[slug]/page.tsx            # Halaman detail buku
-│   ├── pinjam/[kode]/page.tsx          # Halaman kode pengajuan sementara & tautan Google Form
-│   ├── admin/
-│   │   ├── login/page.tsx              # Halaman masuk admin
-│   │   └── (protected)/                # Rute dasbor admin (terproteksi server-side)
-│   │       ├── layout.tsx
-│   │       ├── page.tsx                # Ringkasan & pengingat H-3..H/terlambat
-│   │       ├── buku/page.tsx           # Manajemen katalog & unggah sampul
-│   │       ├── peminjaman/page.tsx     # Verifikasi, serah-terima, pengembalian, import & ekspor
-│   │       └── pengaturan/page.tsx     # Jadwal, Google Form, & placeholder kebijakan terbuka
-│   └── api/
-│       ├── borrow-code/route.ts        # Pembuat kode pengajuan sementara
-│       ├── webhook/form/route.ts       # Penerima webhook Google Apps Script
-│       └── admin/                      # Endpoint API terproteksi untuk admin
-├── apps-script/
-│   └── Code.gs                         # Skrip Google Form onFormSubmit ke webhook
-├── components/
-│   ├── public/                         # Komponen UI publik
-│   └── admin/                          # Komponen UI dasbor admin
-├── docs/
-│   └── SETUP_GUIDE.md                  # Petunjuk setup Supabase, Google Form, & Vercel
+│   ├── api/
+│   │   ├── books/                        # [Tahap 2] GET daftar & detail buku publik
+│   │   ├── request-codes/                # [Tahap 2] POST buat & GET cek kode pengajuan
+│   │   ├── borrow-code/                  # [Eksisting] Endpoint lama (akan diselaraskan di Tahap 2)
+│   │   ├── webhook/
+│   │   │   ├── google-form/              # [Tahap 3] Penerima webhook Google Apps Script
+│   │   │   └── form/                     # [Eksisting] Endpoint lama (akan diselaraskan di Tahap 3)
+│   │   └── admin/
+│   │       ├── dashboard/                # [Tahap 5] Ringkasan & pengingat dasbor
+│   │       ├── books/                    # CRUD & arsip buku tanpa hapus riwayat
+│   │       ├── loans/                    # Verifikasi, setujui, tolak, batal, serah-terima, kembali
+│   │       ├── form-submissions/         # [Tahap 3] Daftar & proses ulang respons form
+│   │       ├── submissions/              # [Eksisting] Endpoint lama (akan diselaraskan di Tahap 3)
+│   │       └── settings/                 # Baca & perbarui pengaturan operasional
 ├── lib/
-│   ├── auth.ts                         # Helper verifikasi sesi & peran admin
-│   ├── data/public.ts                  # Pengambilan data publik (+ fallback data contoh)
-│   ├── submissions/                    # Pemroses payload webhook & import manual
-│   ├── supabase/                       # Client browser, server SSR, dan service-role admin
-│   ├── validation.ts                   # Skema Zod & normalisasi nomor HP Indonesia
-│   └── wita.ts                         # Kalkulasi tanggal jatuh tempo & status H-3..H (WITA)
-├── supabase/
-│   └── migrations/
-│       ├── 0001_initial_schema.sql     # Tabel, constraint stok, index, RLS, & bucket Storage
-│       ├── 0002_rpc_transactions.sql   # Fungsi RPC atomik dengan SELECT ... FOR UPDATE
-│       └── 0003_seed_sample_data.sql   # Data contoh awal (opsional)
+│   ├── server/                           # [Tahap 2–5] auth, books, request-codes, form-submissions,
+│   │                                     #             loans, dashboard, settings
+│   ├── supabase/                         # server.ts, admin.ts (service_role), client.ts
+│   ├── validation/                       # [Tahap 2–4] book-schema, loan-schema, form-schema
+│   └── utils/                            # [Tahap 2–5] date.ts (WITA), phone.ts (normalisasi HP)
 ├── types/
-│   └── database.ts                     # Tipe TypeScript untuk skema database
-├── middleware.ts                       # Proteksi rute /admin/*
-└── .env.example                        # Contoh variabel lingkungan tanpa secret
+│   ├── book.ts                           # [Tahap 1] Tipe Book, PublicBook, RequestCodeRecord
+│   ├── loan.ts                           # [Tahap 1] Tipe Loan (8 status incl. hilang), LoanEvent
+│   ├── form-submission.ts                # [Tahap 1] Tipe FormSubmission (incl. kode_kedaluwarsa)
+│   └── database.ts                       # [Tahap 1] Re-export modular + AdminProfile, Settings, ActivityLog
+├── supabase/
+│   ├── config.jsonc                              # Konfigurasi Supabase CLI
+│   └── migrations/
+│       ├── 20261223163848_create_test_todos.sql  # Tabel uji koneksi `todos` (dipertahankan)
+│       ├── 20261224000001_core_schema.sql          # Migrasi 1: enum & 8 tabel inti
+│       ├── 20261224000002_constraints_indexes.sql  # Migrasi 2: uq_loans_active_phone, indeks, is_active_admin()
+│       ├── 20261224000003_rls_and_seed.sql         # Migrasi 3: RLS & data contoh
+│       └── 20261224000004_rpc_and_storage.sql      # Migrasi 4: RPC atomik (*_loan_tx) & bucket book-covers
+├── integrations/
+│   └── google-apps-script/
+│       └── form-submit.gs                # Skrip Google Form onFormSubmit (LockService + response.getId())
+├── tests/                                # Unit test logika HP, WITA, stok, & validasi payload
+├── docs/SETUP_GUIDE.md                   # Petunjuk setup Supabase, Google Form, & Vercel
+├── .env.example                          # Placeholder variabel lingkungan tanpa nilai rahasia
+├── package.json
+└── README.md
 ```
 
 ---
 
-## Menjalankan Secara Lokal
+## Relasi Database & Integritas Data
+
+Migrasi SQL (`20261224000001` sampai `20261224000003`) membentuk tabel-tabel berikut:
+
+1. **`admin_profiles`** (`auth_user_id` → `auth.users.id`): Maksimal 3 akun admin terpisah tanpa pendaftaran admin publik.
+2. **`books`**: Data katalog, lokasi rak, `stok_total`, `stok_tersedia`, `stok_perbaikan`, dan `status` (`tersedia`, `dalam_perbaikan`, `nonaktif`).
+   - Dijaga constraint: `stok_total >= 0`, `stok_tersedia >= 0`, `stok_perbaikan >= 0`, dan `stok_tersedia + stok_perbaikan <= stok_total`.
+   - Buku yang sudah memiliki riwayat peminjaman tidak dihapus (`on delete restrict` pada `loans.book_id`), melainkan diarsipkan (`status = 'nonaktif'`).
+3. **`request_codes`** (`book_id` → `books.id`): Kode pengajuan sementara yang terikat pada 1 buku, dilengkapi `status_penggunaan` (`aktif`, `digunakan`, `kedaluwarsa`), `expires_at`, dan `used_at`.
+   - **Konfigurasi prototype:** `settings.request_code_ttl_hours` bernilai awal `24` jam. Ini **bukan** aturan komunitas yang sudah disepakati dan dapat diubah pengelola.
+4. **`form_submissions`** (`loan_id` → `loans.id`): Menyimpan `id_respons_unik` (unik, anti-duplikasi), `kode_pengajuan`, `raw_payload`, `status_pemrosesan` (`pending`, `processed`, `failed`, `duplicate_ignored`, `kode_tidak_valid`, `kode_kedaluwarsa`), dan `pesan_error`.
+   - Membedakan jelas antara kode salah/kedaluwarsa di respons formulir dengan status peminjaman `ditolak`.
+5. **`loans`** (`book_id` → `books.id`, `submission_id` → `form_submissions.id`, `request_code_id` → `request_codes.id`):
+   - Menyimpan 8 status: `menunggu_verifikasi`, `disetujui`, `ditolak`, `dibatalkan`, `dipinjam`, `terlambat`, `dikembalikan`, `hilang`.
+   - Menyimpan `approved_at`, `tanggal_serah_terima`, `tanggal_jatuh_tempo`, `batas_kembali_at`, dan `tanggal_kembali_aktual`.
+   - *Partial unique index* `idx_loans_one_active_per_phone` memastikan maksimal 1 reservasi/pinjaman aktif (`disetujui`, `dipinjam`, `terlambat`) per `no_hp_normal`.
+6. **`loan_events`** (`loan_id` → `loans.id`, `admin_id` → `admin_profiles.id`): Jejak peristiwa penting setiap peminjaman.
+7. **`settings`** (`id = 1`, `updated_by` → `admin_profiles.id`): Jadwal kegiatan, `jam_mulai`, `jam_selesai`, `konfirmasi_jam_selesai`, `zona_waktu` (`Asia/Makassar`), `request_code_ttl_hours`, URL Google Form & Sheet, dan placeholder 5 keputusan terbuka.
+8. **`activity_logs`** (`admin_id` → `admin_profiles.id`): Catatan audit tindakan penting admin.
+
+**Keamanan & Privasi Data:**
+- Row Level Security (RLS) aktif pada seluruh tabel.
+- Pengunjung publik hanya dapat mengakses buku non-arsip (`public_catalog_books` / `books.status <> 'nonaktif'`) dan pengaturan publik aman (`get_public_settings()`).
+- Tabel `loans`, `form_submissions`, `request_codes`, `loan_events`, `activity_logs`, `admin_profiles`, dan `settings` tidak dapat dibaca secara publik.
+- Seluruh fungsi transaksi mutasi (`approve_loan_tx`, `reject_loan_tx`, `cancel_loan_tx`, `handover_loan_tx`, `return_loan_tx`, `resolve_book_inspection_tx`, `mark_overdue_loans_tx`) dibatasi hanya untuk `service_role` (dipanggil oleh endpoint server setelah verifikasi sesi admin).
+- Pada `approve_loan_tx`, konsistensi paralel dijaga dengan kombinasi `SELECT ... FOR UPDATE` pada baris `loans` dan `books`, **`pg_advisory_xact_lock`** berbasis hash `no_hp_normal`, dan *partial unique index*.
+
+---
+
+## Pendekatan Status `terlambat` (Konsisten)
+
+Untuk menjaga konsistensi pada infrastruktur serverless paket gratis (tanpa *cron job* berbayar):
+
+- **Sumber kebenaran utama:** Status efektif **`terlambat` dihitung secara dinamis di server** setiap kali data dasbor/peminjaman dibaca, berdasarkan:
+  1. `tanggal_kembali_aktual IS NULL` (belum dikembalikan),
+  2. `status` saat ini masih `dipinjam` (atau `terlambat`),
+  3. `tanggal_jatuh_tempo` dan `jam_selesai` kegiatan dari tabel `settings` dalam zona waktu `Asia/Makassar`.
+- **Alasan:** Tidak memerlukan penjadwal latar belakang berbayar dan menghindarkan dasbor menampilkan status yang terlambat diperbarui. Jika `jam_selesai` belum dikonfirmasi/kosong, sistem menampilkan peringatan kepada admin dan **tidak** diam-diam mengarang jam batas baru.
+- Nilai `'terlambat'` tetap dipertahankan dalam *check constraint* `loans.status` agar RPC opsional `mark_overdue_loans_tx` dapat dipakai admin apabila ingin membekukan status dan mencatat peristiwa `marked_overdue` ke `loan_events`.
+
+---
+
+## Keputusan yang Belum Disepakati (Keputusan Terbuka)
+
+Aturan berikut **sengaja tidak ditetapkan secara sepihak** dan tidak memiliki otomatisasi (tidak ada pembatalan otomatis, perpanjangan otomatis, atau penghapusan data otomatis):
+
+1. Batas waktu reservasi yang belum diambil sebelum boleh dibatalkan.
+2. Penanganan tanggal jatuh tempo jika kegiatan Lapak Baca libur pada hari jatuh tempo.
+3. Masa penyimpanan data pribadi peminjam setelah transaksi selesai.
+4. Kebijakan beberapa pengajuan menunggu (`menunggu_verifikasi`) dari orang/nomor yang sama.
+5. Prosedur penyelesaian tanggung jawab jika buku hilang.
+
+Kelimanya dicatat sebagai kolom placeholder (`TODO` + bendera `_final = false`) pada tabel `settings`.
+
+---
+
+## Setup Lokal Awal
 
 1. **Pasang dependensi:**
    ```bash
    npm install
    ```
-2. **Siapkan variabel lingkungan:**
-   Salin `.env.example` menjadi `.env.local`:
+2. **Salin konfigurasi lingkungan:**
    ```bash
    cp .env.example .env.local
    ```
-   Isi variabel berikut di `.env.local`:
-   ```env
-   APP_URL=http://localhost:3000
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-   SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-   WEBHOOK_SECRET=replace-with-strong-random-hex-secret
-   ```
-   > **Catatan:** Jangan pernah menambahkan prefix `NEXT_PUBLIC_` pada `SUPABASE_SERVICE_ROLE_KEY` maupun `WEBHOOK_SECRET`. Tanpa konfigurasi Supabase, halaman publik tetap dapat dibuka dalam mode pratinjau contoh bawaan, sedangkan login admin dan transaksi database memerlukan proyek Supabase aktif.
-
-3. **Jalankan server pengembangan:**
+   Isi nilai `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `WEBHOOK_SECRET`. Jangan gunakan prefix `NEXT_PUBLIC_` pada secret server-only.
+3. **Jalankan migrasi SQL di Supabase SQL Editor secara berurutan:**
+   *(Catatan: `20261223163848_create_test_todos.sql` sudah dijalankan dan dipertahankan sebagai uji koneksi `/api/health/todos`.)*
+   1. `supabase/migrations/20261224000001_core_schema.sql`
+   2. `supabase/migrations/20261224000002_constraints_indexes.sql`
+   3. `supabase/migrations/20261224000003_rls_and_seed.sql`
+   4. `supabase/migrations/20261224000004_rpc_and_storage.sql`
+4. **Daftarkan maksimal 3 akun admin** secara manual di Supabase Auth → tambahkan baris terkait (`id` + `full_name`) ke `public.admin_profiles`.
+5. **Jalankan aplikasi lokal:**
    ```bash
    npm run dev
    ```
-   Buka [http://localhost:3000](http://localhost:3000).
 
-4. **Perintah pemeriksaan build & lint:**
-   ```bash
-   npm run lint
-   npm run build
-   ```
+*(Catatan konfigurasi: proyek ini mempertahankan `next.config.ts` bawaan Next.js 15 TypeScript dan tidak menambahkan `next.config.mjs` ganda agar tidak menimbulkan konflik konfigurasi.)*
 
 ---
 
-## Setup Supabase, Google Form, dan Vercel
+## Prosedur Backup & Pemulihan Ringkas
 
-Langkah rinci untuk:
-1. Menjalankan migrasi SQL (`0001`–`0003`) dan mendaftarkan 3 akun admin di `admin_profiles`,
-2. Membuat Google Form, Google Sheet, dan memasang trigger `apps-script/Code.gs`,
-3. Mengatur *Environment Variables* dan men-deploy ke Vercel, serta
-4. Prosedur *backup* dan ekspor CSV berkala
-
-tersedia lengkap di [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md).
+- **Backup berkala:** Ekspor CSV data peminjaman dan buku dari dasbor admin, serta simpan salinan Google Sheet respons formulir di akun komunitas.
+- **Backup skema & database:** Simpan seluruh migrasi SQL di repositori dan lakukan ekspor skema/data berkala menggunakan Supabase Dashboard atau `pg_dump` (sesuai batas paket yang digunakan).
+- **Pemulihan:** Jalankan ulang migrasi `20261224000001`–`20261224000004` pada proyek Supabase baru, pulihkan data tabel berurutan (`admin_profiles` → `books` → `settings` → `request_codes` → `form_submissions` → `loans` → `loan_events` → `activity_logs`), lalu verifikasi konsistensi `available_stock <= total_stock`.
 
 ---
 
-## Status Kebijakan Terbuka & Catatan Penting
+## Status Verifikasi Jujur
 
-- **Keputusan kebijakan yang belum final:** Batas waktu pembatalan reservasi yang belum diambil, penanganan tanggal jatuh tempo saat kegiatan libur, lama masa simpan & penghapusan data pribadi peminjam, serta kebijakan beberapa pengajuan menunggu untuk nomor HP yang sama sengaja tidak dikarang. Keempatnya tersedia sebagai placeholder konfigurasi (`TODO`) di `/admin/pengaturan` dan memunculkan peringatan di dasbor `/admin` selama belum difinalisasi.
-- **Belum ada notifikasi otomatis:** MVP ini tidak mengirim pesan WhatsApp atau email otomatis ke peminjam.
-- **Status verifikasi saat ini:** Kompilasi TypeScript/Next.js (`next build`) dan pemeriksaan lint (`eslint .`) telah dijalankan, sedangkan eksekusi migrasi SQL pada instance Supabase live, pengujian trigger Google Form/Apps Script secara langsung, dan deployment Vercel perlu diuji saat proses setup lingkungan produksi Anda.
+- **Sudah terhubung & diverifikasi live:** Proyek Supabase `xyjmhfsosmurcfawnpcq` terhubung ke `.env.local` (publishable key), dan tabel `todos` (`20261223163848_create_test_todos.sql`) terbaca melalui `/api/health/todos`.
+- **Sudah diperiksa secara lokal:** Kompilasi TypeScript/Next.js (`next build` & `tsc`), pemeriksaan `eslint`, serta seluruh pengujian unit logika murni (`tests/`).
+- **Belum dijalankan di Supabase live:** Migrasi SQL `20261224000001`–`20261224000004` **belum** dijalankan pada instance Supabase live (menunggu eksekusi oleh pemilik proyek karena secret key & token CLI Supabase tidak tersedia di environment ini), dan pengisian `SUPABASE_SERVICE_ROLE_KEY` serta `WEBHOOK_SECRET` di `.env.local` masih perlu dilengkapi oleh pengguna.
+- **Pengujian yang masih memerlukan verifikasi manual/live setelah migrasi:** Konkurensi dua admin pada stok terakhir dan nomor HP yang sama di PostgreSQL nyata, deduplikasi webhook dari trigger Google Form asli (`integrations/google-apps-script/form-submit.gs`), login admin, serta ekspor/impor CSV pada akun komunitas.
