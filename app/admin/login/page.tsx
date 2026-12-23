@@ -3,11 +3,12 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Loader2, Lock, AlertCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, Loader2, Lock, AlertCircle } from 'lucide-react';
 import {
   createSupabaseBrowserClient,
   isSupabasePublicConfigured,
 } from '@/lib/supabase/client';
+import { startRouteProgress } from '@/components/layout/RouteProgressBar';
 
 function AdminLoginForm() {
   const router = useRouter();
@@ -45,6 +46,7 @@ function AdminLoginForm() {
         return;
       }
 
+      startRouteProgress();
       router.push(safeNext);
       router.refresh();
     } catch {
@@ -54,13 +56,33 @@ function AdminLoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E3F2FD] px-4 py-10 flex flex-col justify-center">
-      <div className="mx-auto w-full max-w-md">
+    <div className="min-h-screen bg-[#E3F2FD] flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-[#90CAF9] bg-[#FFFFFF]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 text-[#0B2545] whitespace-nowrap shrink-0"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0D47A1] text-[#FFFFFF]">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="font-serif text-[17px] font-bold tracking-tight text-[#0D47A1]">
+              Lapak Baca - Bale Literasi
+            </span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="flex flex-1 flex-col justify-center px-4 py-8">
+        <h1 className="mx-auto mb-6 max-w-2xl text-center font-serif text-3xl font-bold text-[#0B2545] sm:text-4xl">
+          Panel Admin Bale Literasi
+        </h1>
+        <div className="mx-auto w-full max-w-md">
         <Link
           href="/"
-          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#425B76] hover:text-[#0D47A1]"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#90CAF9] bg-[#FFFFFF] px-5 text-xs font-semibold text-[#0D47A1] transition-colors hover:border-[#0D47A1]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Kembali ke Situs Publik</span>
         </Link>
 
@@ -70,9 +92,9 @@ function AdminLoginForm() {
             <span className="text-xs font-semibold tracking-wide">Dasbor Pengurus</span>
           </div>
 
-          <h1 className="mt-3 font-serif text-2xl font-bold text-[#0B2545]">
+          <h2 className="mt-3 font-serif text-2xl font-bold text-[#0B2545]">
             Masuk Admin Bale Literasi
-          </h1>
+          </h2>
           <p className="mt-1.5 text-sm text-[#425B76]">
             Akses terbatas untuk tiga akun admin komunitas yang terdaftar di Supabase Auth dan
             tabel <code className="font-mono text-xs">admin_profiles</code>.
@@ -155,8 +177,9 @@ function AdminLoginForm() {
               </button>
             </form>
           )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

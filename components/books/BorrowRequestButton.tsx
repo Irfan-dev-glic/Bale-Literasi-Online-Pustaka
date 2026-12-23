@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2 } from 'lucide-react';
+import { startRouteProgress } from '@/components/layout/RouteProgressBar';
 
 interface BorrowRequestButtonProps {
   bookId: string;
@@ -40,6 +41,7 @@ export function BorrowRequestButton({
         return;
       }
 
+      startRouteProgress();
       router.push(`/pinjam/${encodeURIComponent(data.kode)}?slug=${encodeURIComponent(bookSlug)}`);
     } catch {
       setError('Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.');

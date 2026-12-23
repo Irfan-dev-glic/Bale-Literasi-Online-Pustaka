@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Fraunces, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -51,6 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="min-h-screen bg-[#E3F2FD] font-sans text-[#0B2545] antialiased selection:bg-[#90CAF9] selection:text-[#0B2545]"
       >
+        <Suspense fallback={null}>
+          <RouteProgressBar />
+        </Suspense>
         {children}
       </body>
     </html>

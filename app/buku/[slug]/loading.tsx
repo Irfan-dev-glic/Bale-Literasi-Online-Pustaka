@@ -1,6 +1,6 @@
 export default function BookDetailLoading() {
   return (
-    <div className="min-h-screen bg-[#E3F2FD] px-0 sm:px-4 sm:py-5 lg:px-6">
+    <div data-route-loading="true" className="min-h-screen bg-[#E3F2FD] px-0 sm:px-4 sm:py-5 lg:px-6">
       <div className="mx-auto max-w-[1180px] overflow-hidden border-y border-[#90CAF9] bg-[#FFFFFF] sm:rounded-[16px] sm:border">
         <div className="border-b border-[#BBDEFB] bg-[#F5FAFF] px-4 py-3 sm:px-8">
           <div className="h-4 w-56 rounded bg-[#E3F2FD] animate-pulse" />

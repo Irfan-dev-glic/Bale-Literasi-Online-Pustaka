@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-[#E3F2FD] px-4 py-12 sm:px-6">
+    <div data-route-loading="true" className="min-h-screen bg-[#E3F2FD] px-4 py-12 sm:px-6">
       <div className="mx-auto max-w-[1180px] rounded-[16px] border border-[#90CAF9] bg-[#FFFFFF] p-8 sm:p-12">
         <div className="h-5 w-40 rounded bg-[#E3F2FD] animate-pulse" />
         <div className="mt-4 h-9 w-2/3 rounded bg-[#E3F2FD] animate-pulse" />
