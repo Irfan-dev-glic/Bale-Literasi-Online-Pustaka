@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import { ArrowLeft, BookOpen } from 'lucide-react';
-import { PublicHeader } from '@/components/public/PublicHeader';
-import { PublicFooter } from '@/components/public/PublicFooter';
-import { getPublicSettings } from '@/lib/data/public';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { getPublicSettings } from '@/lib/server/settings';
 
 export default async function NotFound() {
   const { data: settings } = await getPublicSettings();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
-      <PublicHeader />
+      <Navbar />
 
       <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
         <div className="w-full rounded-[16px] border border-[#90CAF9] bg-[#FFFFFF] p-8 sm:p-12">
@@ -46,7 +46,7 @@ export default async function NotFound() {
         </div>
       </main>
 
-      <PublicFooter settings={settings} />
+      <Footer settings={settings} />
     </div>
   );
 }

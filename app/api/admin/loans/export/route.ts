@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedAdmin } from '@/lib/auth';
-import { createSupabaseServiceClient } from '@/lib/supabase/admin';
-
-function escapeCsvCell(value: string | null | undefined): string {
-  const str = String(value ?? '');
-  // Cegah injeksi formula spreadsheet (=, +, -, @)
-  const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  return `"${neutralized.replace(/"/g, '""')}"`;
-}
+import { getAuthenticatedAdmin } from '@/lib/server/auth';
+import { createSupabaseServiceClient } from '@/lib/supabase/server';
+import { escapeCsvCell } from '@/lib/utils/format';
 
 export async function GET() {
   const admin = await getAuthenticatedAdmin();

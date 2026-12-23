@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CalendarClock, Info } from 'lucide-react';
-import { getPublicBookBySlug, getPublicBooks, getPublicSettings } from '@/lib/data/public';
-import { PublicHeader } from '@/components/public/PublicHeader';
-import { PublicFooter } from '@/components/public/PublicFooter';
-import { BookCoverVisual } from '@/components/public/BookCoverVisual';
-import { BookStatusText } from '@/components/public/BookStatusText';
-import { BorrowRequestButton } from '@/components/public/BorrowRequestButton';
-import { OpenLibraryShelf } from '@/components/public/OpenLibraryShelf';
+import { getPublicBookBySlug, getPublicBooks } from '@/lib/server/books';
+import { getPublicSettings } from '@/lib/server/settings';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { BookCoverVisual } from '@/components/books/BookCoverVisual';
+import { BookAvailability } from '@/components/books/BookAvailability';
+import { BorrowRequestButton } from '@/components/books/BorrowRequestButton';
+import { OpenLibraryShelf } from '@/components/books/OpenLibraryShelf';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +40,7 @@ export default async function BookDetailPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
-      <PublicHeader />
+      <Navbar />
 
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-0 sm:px-4 sm:py-5 lg:px-6">
         <div className="overflow-hidden border-y border-[#90CAF9] bg-[#FFFFFF] sm:rounded-[16px] sm:border">
@@ -79,7 +80,7 @@ export default async function BookDetailPage({
                 </div>
 
                 <div className="mt-4 w-full max-w-[240px] space-y-3 rounded-[4px] border border-[#BBDEFB] bg-[#F0F7FF] p-3.5">
-                  <BookStatusText
+                  <BookAvailability
                     status={book.status}
                     stokTersedia={book.stok_tersedia}
                     stokTotal={book.stok_total}
@@ -233,7 +234,7 @@ export default async function BookDetailPage({
         </div>
       </main>
 
-      <PublicFooter settings={settings} />
+      <Footer settings={settings} />
     </div>
   );
 }

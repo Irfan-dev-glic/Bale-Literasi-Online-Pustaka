@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuthenticatedAdmin } from '@/lib/auth';
-import { createSupabaseServiceClient } from '@/lib/supabase/admin';
+import { getAuthenticatedAdmin } from '@/lib/server/auth';
+import { getAdminLoans } from '@/lib/server/loans';
 
 export async function GET(req: NextRequest) {
   const admin = await getAuthenticatedAdmin();
@@ -8,24 +8,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Akses admin diperlukan.' }, { status: 401 });
   }
 
-  const statusFilter = req.nextUrl.searchParams.get('status');
-  const supabase = createSupabaseServiceClient();
-
-  let query = supabase
-    .from('loans')
-    .select(
-      '*, book:books(id, judul, slug, penulis, lokasi_rak, stok_tersedia, stok_total)'
-    )
-    .order('created_at', { ascending: false });
-
-  if (statusFilter && statusFilter !== 'semua') {
-    query = query.eq('status', statusFilter);
-  }
-
-  const { data: loans, error } = await query;
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
+  const statusFilter = req.nextUrl.searchParams.get('status') ?? undefined;
+  const loans = await getAdminLoans(statusFilter);
   return NextResponse.json({ loans });
 }

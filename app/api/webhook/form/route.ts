@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit } from '@/lib/rate-limit';
-import { isServiceRoleConfigured } from '@/lib/supabase/admin';
-import { processFormSubmission } from '@/lib/submissions/process-submission';
+import { checkRateLimit } from '@/lib/server/rate-limit';
+import { isServiceRoleConfigured } from '@/lib/supabase/server';
+import { processFormSubmission } from '@/lib/server/form-submissions';
 
 function safeCompareSecret(provided: string, expected: string): boolean {
   const providedHash = crypto.createHash('sha256').update(provided).digest();

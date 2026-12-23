@@ -1,7 +1,8 @@
-import { getPublicBooks, getPublicSettings } from '@/lib/data/public';
-import { PublicHeader } from '@/components/public/PublicHeader';
-import { PublicFooter } from '@/components/public/PublicFooter';
-import { KatalogBrowser } from '@/components/public/KatalogBrowser';
+import { getPublicBooks } from '@/lib/server/books';
+import { getPublicSettings } from '@/lib/server/settings';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { KatalogBrowser } from '@/components/books/KatalogBrowser';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export default async function KatalogPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
-      <PublicHeader />
+      <Navbar />
 
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-0 sm:px-4 sm:py-5 lg:px-6">
         <div className="overflow-hidden border-y border-[#90CAF9] bg-[#FFFFFF] sm:rounded-[16px] sm:border">
@@ -55,7 +56,7 @@ export default async function KatalogPage({
         </div>
       </main>
 
-      <PublicFooter settings={settings} />
+      <Footer settings={settings} />
     </div>
   );
 }

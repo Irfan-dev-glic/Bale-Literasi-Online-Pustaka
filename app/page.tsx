@@ -11,11 +11,12 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
-import { getPublicBooks, getPublicSettings } from '@/lib/data/public';
-import { PublicHeader } from '@/components/public/PublicHeader';
-import { PublicFooter } from '@/components/public/PublicFooter';
-import { OpenLibraryShelf } from '@/components/public/OpenLibraryShelf';
-import { MotionFade } from '@/components/public/MotionFade';
+import { getPublicBooks } from '@/lib/server/books';
+import { getPublicSettings } from '@/lib/server/settings';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { OpenLibraryShelf } from '@/components/books/OpenLibraryShelf';
+import { MotionFade } from '@/components/books/MotionFade';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,7 +91,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#E3F2FD] text-[#0B2545]">
-      <PublicHeader />
+      <Navbar />
 
       {/* Central white framed canvas floating over #E3F2FD — exact Open Library layout rhythm */}
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-0 sm:px-4 sm:py-5 lg:px-6">
@@ -390,7 +391,7 @@ export default async function HomePage() {
         </div>
       </main>
 
-      <PublicFooter settings={settings} />
+      <Footer settings={settings} />
     </div>
   );
 }
