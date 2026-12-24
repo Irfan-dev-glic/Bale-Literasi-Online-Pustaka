@@ -5,6 +5,7 @@ import {
   isServiceRoleConfigured,
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
+import { mapDbAdminProfile } from '@/lib/supabase/schema-adapter';
 import type { AdminProfile } from '@/types/admin';
 
 export interface AuthenticatedAdminContext {
@@ -33,7 +34,7 @@ export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdminContext
     const { data: profile, error: profileError } = await queryClient
       .from('admin_profiles')
       .select('*')
-      .eq('auth_user_id', user.id)
+      .eq('id', user.id)
       .eq('is_active', true)
       .maybeSingle();
 
@@ -41,10 +42,15 @@ export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdminContext
       return null;
     }
 
+    const mappedProfile = mapDbAdminProfile({
+      ...(profile as Record<string, unknown>),
+      email: (profile as Record<string, unknown>).email ?? user.email ?? '',
+    });
+
     return {
       userId: user.id,
-      email: user.email ?? profile.email,
-      profile: profile as AdminProfile,
+      email: user.email ?? mappedProfile.email,
+      profile: mappedProfile,
     };
   } catch {
     return null;
