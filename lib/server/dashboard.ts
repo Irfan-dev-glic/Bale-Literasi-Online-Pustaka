@@ -1,6 +1,6 @@
 import { createSupabaseServiceClient } from '@/lib/supabase/server';
+import { mapDbLoanToLoan, mapDbSettingsToAdmin } from '@/lib/supabase/schema-adapter';
 import { evaluateLoanReminder, getWitaNow, type ReminderEvaluation } from '@/lib/utils/date';
-import type { AdminSettings } from '@/types/admin';
 import type { Loan } from '@/types/loan';
 
 export interface ReminderQueueItem {
@@ -13,26 +13,25 @@ export async function getDashboardSummary() {
 
   const [{ data: settingsRow }, { data: loansRows }, { count: failedSubsCount }] =
     await Promise.all([
-      supabase.from('settings').select('*').eq('id', 1).single(),
+      supabase.from('settings').select('*').eq('id', 1).maybeSingle(),
       supabase
         .from('loans')
-        .select('*, book:books(id, judul, slug, penulis, lokasi_rak, stok_tersedia, stok_total)')
-        .in('status', ['menunggu_verifikasi', 'disetujui', 'dipinjam', 'terlambat'])
+        .select('*, book:books(*)')
+        .in('status', ['menunggu_verifikasi', 'disetujui', 'dipinjam'])
         .order('created_at', { ascending: false }),
       supabase
         .from('form_submissions')
         .select('*', { count: 'exact', head: true })
-        .eq('status_pemrosesan', 'failed'),
+        .in('status', ['gagal', 'data_tidak_valid', 'kode_tidak_valid', 'kode_kedaluwarsa']),
     ]);
 
-  const settings = settingsRow as AdminSettings;
-  const loans = (loansRows ?? []) as Loan[];
+  const settings = mapDbSettingsToAdmin(settingsRow as Record<string, unknown> | null);
+  const loans = ((loansRows ?? []) as Record<string, unknown>[]).map(mapDbLoanToLoan);
   const witaNow = getWitaNow();
 
   const waitingVerification = loans.filter((l) => l.status === 'menunggu_verifikasi');
   const approvedReserved = loans.filter((l) => l.status === 'disetujui');
   const activeBorrowed = loans.filter((l) => l.status === 'dipinjam');
-  const overdueLoans = loans.filter((l) => l.status === 'terlambat');
 
   const reminderItems: ReminderQueueItem[] = loans
     .filter((l) => l.status === 'dipinjam' || l.status === 'terlambat')
@@ -49,6 +48,10 @@ export async function getDashboardSummary() {
         Boolean(item.evaluation) && item.evaluation!.category !== 'AMAN'
     )
     .sort((a, b) => a.evaluation.daysUntilDue - b.evaluation.daysUntilDue);
+
+  const overdueLoans = reminderItems
+    .filter((item) => item.evaluation.category === 'TERLAMBAT')
+    .map((item) => item.loan);
 
   const configWarnings: string[] = [];
   if (!settings.konfirmasi_jam_selesai) {
